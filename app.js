@@ -178,6 +178,7 @@
     // Chart instances
     let priceChartInstance = null;
     let mvrvChartInstance = null;
+    let liquidityChartInstance = null;
 
     // ===================================================================
     // Audio Synthesizer (Web Audio API)
@@ -839,6 +840,112 @@
                 }
             }
         });
+
+        // 3. Realised Cap Liquidity Cycle Sub-Chart
+        const liqEl = document.getElementById('liquidityChart');
+        if (liqEl) {
+            const ctxLiq = liqEl.getContext('2d');
+            liquidityChartInstance = new Chart(ctxLiq, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: '30P Liquidity (%)',
+                            data: [],
+                            borderColor: '#06B6D4',
+                            backgroundColor: 'rgba(6, 182, 212, 0.12)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: true,
+                            tension: 0.25
+                        },
+                        {
+                            label: '90P Liquidity (%)',
+                            data: [],
+                            borderColor: '#A855F7',
+                            backgroundColor: 'transparent',
+                            borderWidth: 1.8,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: false,
+                            tension: 0.25
+                        },
+                        {
+                            label: 'Zero-Reset (0%)',
+                            data: [],
+                            borderColor: 'rgba(16, 185, 129, 0.5)',
+                            borderWidth: 1,
+                            borderDash: [4, 4],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#94a3b8',
+                            bodyColor: '#06B6D4',
+                            borderColor: 'rgba(6, 182, 212, 0.3)',
+                            borderWidth: 1,
+                            padding: 8,
+                            callbacks: {
+                                title: (items) => formatChartTooltipTitle(items && items[0] ? items[0].dataIndex : -1),
+                                label: (context) => {
+                                    if (context.datasetIndex <= 1) {
+                                        return `${context.dataset.label}: ${context.parsed.y.toFixed(2)}%`;
+                                    }
+                                    return null;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            ticks: {
+                                color: '#64748b',
+                                font: { family: 'JetBrains Mono', size: 10 },
+                                maxTicksLimit: 10
+                            }
+                        },
+                        y: {
+                            position: 'right',
+                            grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                            ticks: {
+                                color: '#06B6D4',
+                                font: { family: 'JetBrains Mono', size: 10 },
+                                callback: v => `${v.toFixed(1)}%`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    function computeLiquiditySeries(prices, realizedPrice) {
+        const liq30 = [];
+        const liq90 = [];
+        const rp = realizedPrice || 53500;
+        for (let i = 0; i < prices.length; i++) {
+            const p = prices[i];
+            const idx30 = Math.max(0, i - 10);
+            const idx90 = Math.max(0, i - 30);
+            const avg30 = prices.slice(idx30, i + 1).reduce((a, b) => a + b, 0) / (i - idx30 + 1);
+            const avg90 = prices.slice(idx90, i + 1).reduce((a, b) => a + b, 0) / (i - idx90 + 1);
+            liq30.push(((p - avg30) / rp) * 100);
+            liq90.push(((p - avg90) / rp) * 100);
+        }
+        return { liq30, liq90 };
     }
 
     function renderChartsFromData(dataArray) {
@@ -865,6 +972,24 @@
         mvrvChartInstance.data.datasets[2].data = line24;
         mvrvChartInstance.data.datasets[3].data = line10;
         mvrvChartInstance.update('none');
+
+        // Update Realised Cap Liquidity Cycle Chart
+        if (liquidityChartInstance) {
+            const { liq30, liq90 } = computeLiquiditySeries(prices, state.realizedPrice);
+            const zeroLine = new Array(count).fill(0);
+            liquidityChartInstance.data.labels = labels;
+            liquidityChartInstance.data.datasets[0].data = liq30;
+            liquidityChartInstance.data.datasets[1].data = liq90;
+            liquidityChartInstance.data.datasets[2].data = zeroLine;
+            liquidityChartInstance.update('none');
+
+            const liqTag = document.getElementById('liquidity-live-tag');
+            if (liqTag && liq30.length > 0) {
+                const latest = liq30[liq30.length - 1];
+                liqTag.textContent = `${latest >= 0 ? '+' : ''}${latest.toFixed(2)}%`;
+                liqTag.style.color = latest >= 0 ? '#10B981' : '#EF4444';
+            }
+        }
     }
 
     function updateLiveTickInCharts(timeLabel, currentPrice, currentMvrv) {
@@ -1401,6 +1526,12 @@
             mvrvChartInstance.options.scales.x.ticks.color = tickColor;
             mvrvChartInstance.options.scales.y.grid.color = gridColor;
             mvrvChartInstance.update('none');
+        }
+        if (liquidityChartInstance && liquidityChartInstance.options) {
+            liquidityChartInstance.options.scales.x.grid.color = gridColor;
+            liquidityChartInstance.options.scales.x.ticks.color = tickColor;
+            liquidityChartInstance.options.scales.y.grid.color = gridColor;
+            liquidityChartInstance.update('none');
         }
     }
 

@@ -513,6 +513,32 @@
                         <canvas id="mvrvChart"></canvas>
                     </div>
                 </div>
+
+                <!-- Resizer / Separator Bar 2 -->
+                <div class="tv-pane-separator">
+                    <div class="separator-line"></div>
+                    <span class="separator-label">REALISED CAP LIQUIDITY CYCLE (CHECKONCHAIN MODEL)</span>
+                    <div class="separator-line"></div>
+                </div>
+
+                <!-- Lower Chart Pane 2: Realised Cap Liquidity Cycle -->
+                <div class="tv-chart-pane tv-pane-mvrv">
+                    <div class="tv-pane-header">
+                        <div class="pane-title-group">
+                            <span class="pane-title">Realised Cap Liquidity Cycle</span>
+                            <span class="mvrv-tf-pill">30P / 90P Momentum</span>
+                            <span class="mvrv-live-tag" id="liquidity-live-tag">0.00%</span>
+                        </div>
+                        <div class="mvrv-bands-legend">
+                            <span class="band-tag"><span class="band-dot" style="background: #06B6D4;"></span> 30P Liquidity</span>
+                            <span class="band-tag"><span class="band-dot" style="background: #A855F7;"></span> 90P Liquidity</span>
+                            <span class="band-tag"><span class="band-dot green"></span> Zero-Reset: 0.0%</span>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrapper mvrv-canvas-wrap">
+                        <canvas id="liquidityChart"></canvas>
+                    </div>
+                </div>
             </div>
         </section>
 
