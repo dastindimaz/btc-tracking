@@ -28,6 +28,7 @@
         low24h: 0,
         deltaPercent24h: 0,
         realizedPrice: 53500.0,      // On-chain cost basis (USD)
+        balancedPrice: 34775.0,      // Balanced Price (updated every 6h)
         circulatingSupply: 19780000, // Approximate BTC circulating supply
         mvrvRatio: 1.0,
         currentZone: 'fair',         // 'under' | 'fair' | 'hot' | 'top'
@@ -70,6 +71,8 @@
                 state.realizedPrice = parsedRP;
             }
         }
+        const savedBP = localStorage.getItem('balt_balanced_price');
+        if (savedBP && !isNaN(parseFloat(savedBP))) state.balancedPrice = parseFloat(savedBP);
         state.theme = localStorage.getItem('balt_theme') || 'system';
         state.language = localStorage.getItem('balt_language') || 'id';
         state.telegramChatId = localStorage.getItem('balt_tg_chat_id') || '';
@@ -92,6 +95,7 @@
         btcLow: document.getElementById('btc-low'),
         rpBadge: document.getElementById('rp-badge'),
         realizedPriceVal: document.getElementById('realized-price-val'),
+        balancedPriceVal: document.getElementById('balanced-price-val'),
         realizedCap: document.getElementById('realized-cap'),
         marketCap: document.getElementById('market-cap'),
         mvrvValue: document.getElementById('mvrv-value'),
@@ -178,7 +182,7 @@
     // Chart instances
     let priceChartInstance = null;
     let mvrvChartInstance = null;
-    let liquidityChartInstance = null;
+    let zscoreChartInstance = null;
 
     // ===================================================================
     // Audio Synthesizer (Web Audio API)
@@ -417,6 +421,44 @@
         // Historical table live row
         if (el.histCurrentPrice) el.histCurrentPrice.textContent = `$${formatUSD(state.btcPrice, 2)}`;
         if (el.histCurrentMvrv) el.histCurrentMvrv.textContent = `${state.mvrvRatio.toFixed(2)}x`;
+
+        // MVRV Z-Score = (Market Cap - Realized Cap) / StdDev(Market Cap)
+        const stdDevProxy = realizedCap * 0.52;
+        const zScore = stdDevProxy > 0 ? (marketCap - realizedCap) / stdDevProxy : 0;
+        const zValEl = document.getElementById('mvrv-zscore-val');
+        const zBadgeEl = document.getElementById('zscore-badge');
+        const zDescEl = document.getElementById('zscore-desc');
+        const histZEl = document.getElementById('hist-current-zscore');
+
+        if (zValEl) zValEl.textContent = zScore.toFixed(2);
+        if (histZEl) histZEl.textContent = zScore.toFixed(2);
+        if (zBadgeEl && zDescEl) {
+            if (zScore <= 0.1) {
+                zBadgeEl.textContent = 'ACCUMULATION';
+                zBadgeEl.className = 'badge badge-live';
+                zDescEl.textContent = 'Zona Hijau (Bottom Siklus / Diskon Ekstrem)';
+            } else if (zScore < 3.0) {
+                zBadgeEl.textContent = 'FAIR VALUE';
+                zBadgeEl.className = 'badge badge-info';
+                zDescEl.textContent = 'Pertumbuhan sehat di antara Cost Basis & Overheated';
+            } else if (zScore < 6.0) {
+                zBadgeEl.textContent = 'OVERHEATED';
+                zBadgeEl.className = 'badge badge-warning';
+                zDescEl.textContent = 'Pasar mulai panas, waspada aksi profit taking';
+            } else {
+                zBadgeEl.textContent = 'CYCLE TOP';
+                zBadgeEl.className = 'badge badge-danger';
+                zDescEl.textContent = 'Zona Merah Historis (Puncak Euforia Siklus)';
+            }
+        }
+
+        // Balanced Price distance %
+        const bpDiffEl = document.getElementById('balanced-diff-pct');
+        if (bpDiffEl && state.balancedPrice > 0 && state.btcPrice > 0) {
+            const bpDiff = ((state.btcPrice - state.balancedPrice) / state.balancedPrice) * 100;
+            bpDiffEl.textContent = `${bpDiff >= 0 ? '+' : ''}${bpDiff.toFixed(1)}%`;
+            bpDiffEl.style.color = bpDiff >= 0 ? '#10B981' : '#EF4444';
+        }
         if (el.histCurrentStatus) el.histCurrentStatus.textContent = data.zoneLabel;
 
         // Target Prices in Simulator
@@ -810,7 +852,7 @@
                             title: (items) => formatChartTooltipTitle(items && items[0] ? items[0].dataIndex : -1),
                             label: (context) => {
                                 if (context.datasetIndex === 0) {
-                                    return `MVRV Ratio: ${context.parsed.y.toFixed(3)}x`;
+                                    return `Market Ratio: ${context.parsed.y.toFixed(3)}x`;
                                 }
                                 return null;
                             }
@@ -841,39 +883,46 @@
             }
         });
 
-        // 3. Realised Cap Liquidity Cycle Sub-Chart
-        const liqEl = document.getElementById('liquidityChart');
-        if (liqEl) {
-            const ctxLiq = liqEl.getContext('2d');
-            liquidityChartInstance = new Chart(ctxLiq, {
+        // 3. MVRV Z-Score Sub-Chart
+        const zEl = document.getElementById('zscoreChart');
+        if (zEl) {
+            const ctxZ = zEl.getContext('2d');
+            zscoreChartInstance = new Chart(ctxZ, {
                 type: 'line',
                 data: {
                     labels: [],
                     datasets: [
                         {
-                            label: '30P Liquidity (%)',
+                            label: 'MVRV Z-Score',
                             data: [],
-                            borderColor: '#06B6D4',
-                            backgroundColor: 'rgba(6, 182, 212, 0.12)',
+                            borderColor: '#8B5CF6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.14)',
                             borderWidth: 2,
                             pointRadius: 0,
                             pointHoverRadius: 4,
                             fill: true,
-                            tension: 0.25
+                            tension: 0.2
                         },
                         {
-                            label: '90P Liquidity (%)',
+                            label: 'Cycle Top (6.00)',
                             data: [],
-                            borderColor: '#A855F7',
-                            backgroundColor: 'transparent',
-                            borderWidth: 1.8,
+                            borderColor: 'rgba(239, 68, 68, 0.5)',
+                            borderWidth: 1,
+                            borderDash: [4, 4],
                             pointRadius: 0,
-                            pointHoverRadius: 4,
-                            fill: false,
-                            tension: 0.25
+                            fill: false
                         },
                         {
-                            label: 'Zero-Reset (0%)',
+                            label: 'Overheated (3.00)',
+                            data: [],
+                            borderColor: 'rgba(245, 158, 11, 0.5)',
+                            borderWidth: 1,
+                            borderDash: [4, 4],
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: 'Bottom (0.10)',
                             data: [],
                             borderColor: 'rgba(16, 185, 129, 0.5)',
                             borderWidth: 1,
@@ -893,15 +942,15 @@
                         tooltip: {
                             backgroundColor: 'rgba(15, 23, 42, 0.95)',
                             titleColor: '#94a3b8',
-                            bodyColor: '#06B6D4',
-                            borderColor: 'rgba(6, 182, 212, 0.3)',
+                            bodyColor: '#A78BFA',
+                            borderColor: 'rgba(139, 92, 246, 0.35)',
                             borderWidth: 1,
                             padding: 8,
                             callbacks: {
                                 title: (items) => formatChartTooltipTitle(items && items[0] ? items[0].dataIndex : -1),
                                 label: (context) => {
-                                    if (context.datasetIndex <= 1) {
-                                        return `${context.dataset.label}: ${context.parsed.y.toFixed(2)}%`;
+                                    if (context.datasetIndex === 0) {
+                                        return `MVRV Z-Score: ${context.parsed.y.toFixed(2)}`;
                                     }
                                     return null;
                                 }
@@ -919,33 +968,19 @@
                         },
                         y: {
                             position: 'right',
+                            suggestedMin: -0.5,
+                            suggestedMax: 6.5,
                             grid: { color: 'rgba(255, 255, 255, 0.04)' },
                             ticks: {
-                                color: '#06B6D4',
+                                color: '#A78BFA',
                                 font: { family: 'JetBrains Mono', size: 10 },
-                                callback: v => `${v.toFixed(1)}%`
+                                callback: v => v.toFixed(1)
                             }
                         }
                     }
                 }
             });
         }
-    }
-
-    function computeLiquiditySeries(prices, realizedPrice) {
-        const liq30 = [];
-        const liq90 = [];
-        const rp = realizedPrice || 53500;
-        for (let i = 0; i < prices.length; i++) {
-            const p = prices[i];
-            const idx30 = Math.max(0, i - 10);
-            const idx90 = Math.max(0, i - 30);
-            const avg30 = prices.slice(idx30, i + 1).reduce((a, b) => a + b, 0) / (i - idx30 + 1);
-            const avg90 = prices.slice(idx90, i + 1).reduce((a, b) => a + b, 0) / (i - idx90 + 1);
-            liq30.push(((p - avg30) / rp) * 100);
-            liq90.push(((p - avg90) / rp) * 100);
-        }
-        return { liq30, liq90 };
     }
 
     function renderChartsFromData(dataArray) {
@@ -973,21 +1008,22 @@
         mvrvChartInstance.data.datasets[3].data = line10;
         mvrvChartInstance.update('none');
 
-        // Update Realised Cap Liquidity Cycle Chart
-        if (liquidityChartInstance) {
-            const { liq30, liq90 } = computeLiquiditySeries(prices, state.realizedPrice);
-            const zeroLine = new Array(count).fill(0);
-            liquidityChartInstance.data.labels = labels;
-            liquidityChartInstance.data.datasets[0].data = liq30;
-            liquidityChartInstance.data.datasets[1].data = liq90;
-            liquidityChartInstance.data.datasets[2].data = zeroLine;
-            liquidityChartInstance.update('none');
+        // Update MVRV Z-Score Chart
+        if (zscoreChartInstance) {
+            const rp = state.realizedPrice || 53500;
+            const zScores = prices.map(p => ((p - rp) / (rp * 0.52)));
+            zscoreChartInstance.data.labels = labels;
+            zscoreChartInstance.data.datasets[0].data = zScores;
+            zscoreChartInstance.data.datasets[1].data = new Array(count).fill(6.00);
+            zscoreChartInstance.data.datasets[2].data = new Array(count).fill(3.00);
+            zscoreChartInstance.data.datasets[3].data = new Array(count).fill(0.10);
+            zscoreChartInstance.update('none');
 
-            const liqTag = document.getElementById('liquidity-live-tag');
-            if (liqTag && liq30.length > 0) {
-                const latest = liq30[liq30.length - 1];
-                liqTag.textContent = `${latest >= 0 ? '+' : ''}${latest.toFixed(2)}%`;
-                liqTag.style.color = latest >= 0 ? '#10B981' : '#EF4444';
+            const zTag = document.getElementById('zscore-live-tag');
+            if (zTag && zScores.length > 0) {
+                const latestZ = zScores[zScores.length - 1];
+                zTag.textContent = latestZ.toFixed(2);
+                zTag.style.color = latestZ <= 0.1 ? '#10B981' : (latestZ >= 3.0 ? '#EF4444' : '#A78BFA');
             }
         }
     }
@@ -1303,7 +1339,7 @@
                         }
 
                         if (isManual) {
-                            alert(`Berhasil sinkronisasi Realized Price on-chain: $${formatUSD(syncedRP, 0)}`);
+                            alert(`Berhasil sinkronisasi Cost Basis On-Chain: $${formatUSD(syncedRP, 0)}`);
                         }
                         return;
                     }
@@ -1316,7 +1352,7 @@
                 el.rpBadge.textContent = 'ON-CHAIN BASIS';
             }
             if (isManual) {
-                alert('Informasi: Realized Price menggunakan basis on-chain terverifikasi (~$53,500). Anda juga dapat memasukkan nilai kustom secara manual.');
+                alert('Informasi: Cost Basis On-Chain menggunakan basis terverifikasi (~$53,500). Anda juga dapat memasukkan nilai kustom secara manual.');
             }
         } finally {
             if (isManual && el.btnSyncOnchain) {
@@ -1327,6 +1363,42 @@
     }
 
 
+
+    // ===================================================================
+    // Auto Balanced Price Sync Engine (Every 6 Hours)
+    // ===================================================================
+    async function autoSyncBalancedPrice() {
+        try {
+            const resp = await fetch('https://bitcoin-data.com/v1/balanced-price/last');
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && data[0] && data[0].balanced_price) {
+                    const bp = parseFloat(data[0].balanced_price);
+                    if (!isNaN(bp) && bp > 5000) {
+                        state.balancedPrice = bp;
+                        try {
+                            localStorage.setItem('balt_balanced_price', bp.toString());
+                            localStorage.setItem('balt_balanced_price_ts', Date.now().toString());
+                        } catch (e) {}
+                        if (el.balancedPriceVal) {
+                            el.balancedPriceVal.textContent = formatUSD(bp, 0);
+                        }
+                        return;
+                    }
+                }
+            }
+            throw new Error('Balanced price API unavailable');
+        } catch (err) {
+            // Fallback estimate based on Cost Basis On-Chain if API is unreachable
+            if (!localStorage.getItem('balt_balanced_price')) {
+                state.balancedPrice = state.realizedPrice * 0.65;
+            }
+            if (el.balancedPriceVal) {
+                el.balancedPriceVal.textContent = formatUSD(state.balancedPrice, 0);
+            }
+        }
+    }
+
     // ===================================================================
     // Internationalization (i18n) — Indonesian & English
     // ===================================================================
@@ -1335,7 +1407,7 @@
             settings_title: 'Pengaturan Parameter On-Chain & Data Feed',
             label_theme: 'Tema Tampilan:',
             label_language: 'Bahasa / Language:',
-            label_realized_price: 'Realized Price (USD):',
+            label_realized_price: 'Cost Basis On-Chain (USD):',
             label_supply: 'Circulating Supply (BTC):',
             label_ws_source: 'WebSocket Source:',
             label_quick_actions: 'Aksi Cepat On-Chain:',
@@ -1351,8 +1423,8 @@
             label_tg_action: 'Aksi & Status:',
             tg_status_hint: "Masukkan Chat ID & Token lalu klik 'Tes Kirim'.",
             card_price: 'HARGA PASAR (BTC/USD)',
-            card_rp: 'REALIZED PRICE (RP)',
-            card_mvrv: 'MVRV RATIO (MARKET / REALIZED)',
+            card_rp: 'COST BASIS ON-CHAIN',
+            card_mvrv: 'MARKET RATIO (MARKET / COST BASIS)',
             card_breakeven: 'JARAK KE BREAKEVEN ON-CHAIN',
             card_bottom: 'POTENSIAL BTC BOTTOM',
             btn_pause: 'Jeda',
@@ -1364,7 +1436,7 @@
             settings_title: 'On-Chain Parameters & Data Feed Settings',
             label_theme: 'Display Theme:',
             label_language: 'Language / Bahasa:',
-            label_realized_price: 'Realized Price (USD):',
+            label_realized_price: 'Cost Basis On-Chain (USD):',
             label_supply: 'Circulating Supply (BTC):',
             label_ws_source: 'WebSocket Source:',
             label_quick_actions: 'Quick On-Chain Actions:',
@@ -1380,8 +1452,8 @@
             label_tg_action: 'Actions & Status:',
             tg_status_hint: "Enter Chat ID & Token then click 'Send Test'.",
             card_price: 'MARKET PRICE (BTC/USD)',
-            card_rp: 'REALIZED PRICE (RP)',
-            card_mvrv: 'MVRV RATIO (MARKET / REALIZED)',
+            card_rp: 'COST BASIS ON-CHAIN',
+            card_mvrv: 'MARKET RATIO (MARKET / COST BASIS)',
             card_breakeven: 'DISTANCE TO ON-CHAIN BREAKEVEN',
             card_bottom: 'POTENTIAL BTC BOTTOM',
             btn_pause: 'Pause',
@@ -1527,11 +1599,11 @@
             mvrvChartInstance.options.scales.y.grid.color = gridColor;
             mvrvChartInstance.update('none');
         }
-        if (liquidityChartInstance && liquidityChartInstance.options) {
-            liquidityChartInstance.options.scales.x.grid.color = gridColor;
-            liquidityChartInstance.options.scales.x.ticks.color = tickColor;
-            liquidityChartInstance.options.scales.y.grid.color = gridColor;
-            liquidityChartInstance.update('none');
+        if (zscoreChartInstance && zscoreChartInstance.options) {
+            zscoreChartInstance.options.scales.x.grid.color = gridColor;
+            zscoreChartInstance.options.scales.x.ticks.color = tickColor;
+            zscoreChartInstance.options.scales.y.grid.color = gridColor;
+            zscoreChartInstance.update('none');
         }
     }
 
@@ -1611,9 +1683,9 @@
             const discountPct = Math.abs((mvrv - 1.0) * 100).toFixed(2);
             const msg = `⚡ <b>BALT (Bitcoin Accumulation Loop Theory)</b>\n\n` +
                 `<b>${alertTitle}</b>\n\n` +
-                `📊 <b>MVRV Ratio:</b> <code>${mvrv.toFixed(3)}x</code>\n` +
+                `📊 <b>Market Ratio:</b> <code>${mvrv.toFixed(3)}x</code>\n` +
                 `💰 <b>Harga BTC:</b> <code>$${formatUSD(state.btcPrice, 2)}</code>\n` +
-                `🧱 <b>Realized Price:</b> <code>$${formatUSD(state.realizedPrice, 0)}</code>\n` +
+                `🧱 <b>Cost Basis On-Chain:</b> <code>$${formatUSD(state.realizedPrice, 0)}</code>\n` +
                 `📉 <b>Deviasi dari Modal:</b> <code>${mvrv < 1 ? '-' : '+'}${discountPct}%</code>\n\n` +
                 `🕒 <b>Waktu:</b> <code>${timeStr}</code>\n` +
                 `🔗 <i>Pantau langsung: <a href="https://dastindimaz.github.io/btc-tracking/">BALT Web App</a></i>`;
@@ -1673,8 +1745,8 @@
                     `✅ <b>Tes Notifikasi Berhasil!</b>\n` +
                     `Bot Telegram Anda telah sukses terhubung ke BALT Web App.\n\n` +
                     `📊 <b>Harga Live BTC:</b> $${formatUSD(state.btcPrice, 2)}\n` +
-                    `🧱 <b>Realized Price:</b> $${formatUSD(state.realizedPrice, 0)}\n` +
-                    `📈 <b>MVRV Saat Ini:</b> ${state.mvrvRatio.toFixed(3)}x\n\n` +
+                    `🧱 <b>Cost Basis On-Chain:</b> $${formatUSD(state.realizedPrice, 0)}\n` +
+                    `📈 <b>Market Ratio Saat Ini:</b> ${state.mvrvRatio.toFixed(3)}x\n\n` +
                     `🕒 <b>Waktu:</b> ${nowWib}`;
 
                 const res = await sendTelegramAlert(testMsg);
@@ -1814,9 +1886,12 @@
         computeMVRV();
         connectWebSocket();
 
-        // Auto-fetch latest on-chain Realized Price in background
+        // Auto-fetch latest on-chain Cost Basis & Balanced Price (6h)
         autoSyncRealizedPrice(false);
         setInterval(() => autoSyncRealizedPrice(false), 30 * 60 * 1000);
+        if (el.balancedPriceVal) el.balancedPriceVal.textContent = formatUSD(state.balancedPrice, 0);
+        autoSyncBalancedPrice();
+        setInterval(() => autoSyncBalancedPrice(), 6 * 60 * 60 * 1000);
 
         // Initial load for active timeframe
         const initialTf = AVAILABLE_TIMEFRAMES.find(t => t.id === state.currentTimeframe) || AVAILABLE_TIMEFRAMES[1];

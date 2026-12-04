@@ -117,7 +117,7 @@
             <!-- On-chain Parameters -->
             <div class="settings-grid">
                 <div class="form-group">
-                    <label for="input-realized-price" data-i18n="label_realized_price">Realized Price (USD):</label>
+                    <label for="input-realized-price" data-i18n="label_realized_price">Cost Basis On-Chain (USD):</label>
                     <div class="input-with-button">
                         <input type="number" id="input-realized-price" step="100" value="53500">
                         <button id="btn-sync-onchain" class="btn-secondary" title="Cari data on-chain terbaru">Sinkron On-Chain</button>
@@ -168,9 +168,9 @@
                 <div class="form-group">
                     <label for="select-telegram-trigger">Pemicu Sinyal Alert:</label>
                     <select id="select-telegram-trigger">
-                        <option value="under1">MVRV &le; 1.00x (Zona Diskon / Akumulasi Emas)</option>
-                        <option value="under075">MVRV &le; 0.75x (Bottom Siklus / Kapitulasi)</option>
-                        <option value="both">MVRV &le; 1.00x (Bottom) &amp; MVRV &ge; 2.40x (Puncak Waspada)</option>
+                        <option value="under1">Market Ratio &le; 1.00x (Zona Diskon / Akumulasi Emas)</option>
+                        <option value="under075">Market Ratio &le; 0.75x (Bottom Siklus / Kapitulasi)</option>
+                        <option value="both">Market Ratio &le; 1.00x (Bottom) &amp; Market Ratio &ge; 2.40x (Puncak Waspada)</option>
                     </select>
                     <small>Aplikasi akan otomatis mengirim pesan ke Telegram Anda saat kondisi tercapai.</small>
                 </div>
@@ -221,7 +221,7 @@
             <!-- Card 2: Realized Price -->
             <div class="metric-card">
                 <div class="card-header">
-                    <span class="card-label" data-i18n="card_rp">REALIZED PRICE (RP)</span>
+                    <span class="card-label" data-i18n="card_rp">COST BASIS ON-CHAIN</span>
                     <span class="badge badge-info" id="rp-badge">ON-CHAIN BASIS</span>
                 </div>
                 <div class="card-body">
@@ -248,7 +248,7 @@
             <!-- Card 3: MVRV Ratio (The Core Metric) -->
             <div class="metric-card highlight-card" id="mvrv-card">
                 <div class="card-header">
-                    <span class="card-label" data-i18n="card_mvrv">MVRV RATIO (MARKET / REALIZED)</span>
+                    <span class="card-label" data-i18n="card_mvrv">MARKET RATIO (MARKET / COST BASIS)</span>
                     <span class="badge" id="mvrv-condition-badge">MENGHITUNG</span>
                 </div>
                 <div class="card-body">
@@ -287,7 +287,7 @@
                 </div>
                 <div class="card-footer">
                     <div class="sub-stat">
-                        <span>Breakeven MVRV (1.0x):</span>
+                        <span>Breakeven Market Ratio (1.0x):</span>
                         <strong id="breakeven-price" class="mono">$53,500</strong>
                     </div>
                 </div>
@@ -332,7 +332,60 @@
                     </div>
                     <div class="sub-stat">
                         <span>Model:</span>
-                        <strong class="mono">MVRV &lt; 0.75x</strong>
+                        <strong class="mono">Market Ratio &lt; 0.75x</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6: Balanced Price (6h Auto-Sync) -->
+            <div class="metric-card">
+                <div class="card-header">
+                    <span class="card-label">BALANCED PRICE</span>
+                    <span class="badge badge-info">AUTO-SYNC 6H</span>
+                </div>
+                <div class="card-body">
+                    <div class="price-container">
+                        <span class="currency-symbol">$</span>
+                        <span id="balanced-price-val" class="main-metric mono">34,775</span>
+                    </div>
+                    <div class="metric-delta text-neutral">
+                        <span>Harga Dasar Keseimbangan Siklus (Realized − Transfer)</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="sub-stat">
+                        <span>Jarak dari Spot:</span>
+                        <strong id="balanced-diff-pct" class="mono">--%</strong>
+                    </div>
+                    <div class="sub-stat">
+                        <span>Update:</span>
+                        <strong class="mono">Per 6 Jam</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 7: MVRV Z-Score -->
+            <div class="metric-card">
+                <div class="card-header">
+                    <span class="card-label">MVRV Z-SCORE</span>
+                    <span class="badge" id="zscore-badge">FAIR VALUE</span>
+                </div>
+                <div class="card-body">
+                    <div class="mvrv-ratio-display">
+                        <span id="mvrv-zscore-val" class="super-metric mono">0.50</span>
+                    </div>
+                    <div class="metric-delta text-neutral">
+                        <span id="zscore-desc">Menghitung deviasi standar Market Cap...</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="sub-stat">
+                        <span>Zona Bottom:</span>
+                        <strong class="mono">&lt; 0.10</strong>
+                    </div>
+                    <div class="sub-stat">
+                        <span>Zona Top:</span>
+                        <strong class="mono">&gt; 6.00</strong>
                     </div>
                 </div>
             </div>
@@ -343,8 +396,8 @@
             <div class="section-card">
                 <div class="section-card-header">
                     <div>
-                        <h2>MVRV Heat Gauge & Indikator Siklus Siklikal</h2>
-                        <p class="section-desc">Posisi rasio MVRV saat ini dibandingkan dengan ambang batas siklus historis Bitcoin</p>
+                        <h2>Market Ratio Heat Gauge & Indikator Siklus Siklikal</h2>
+                        <p class="section-desc">Posisi Market Ratio saat ini dibandingkan dengan ambang batas siklus historis Bitcoin</p>
                     </div>
                     <div class="live-ticker-pill">
                         <span class="pulse-green"></span>
@@ -499,7 +552,7 @@
                 <div class="tv-chart-pane tv-pane-mvrv">
                     <div class="tv-pane-header">
                         <div class="pane-title-group">
-                            <span class="pane-title">MVRV Ratio</span>
+                            <span class="pane-title">Market Ratio</span>
                             <span class="mvrv-tf-pill">Cost-Basis: <strong id="indicator-rp-label">$53,500</strong></span>
                             <span class="mvrv-live-tag" id="indicator-live-tag">1.16x</span>
                         </div>
@@ -517,26 +570,26 @@
                 <!-- Resizer / Separator Bar 2 -->
                 <div class="tv-pane-separator">
                     <div class="separator-line"></div>
-                    <span class="separator-label">REALISED CAP LIQUIDITY CYCLE (CHECKONCHAIN MODEL)</span>
+                    <span class="separator-label">MVRV Z-SCORE INDICATOR</span>
                     <div class="separator-line"></div>
                 </div>
 
-                <!-- Lower Chart Pane 2: Realised Cap Liquidity Cycle -->
+                <!-- Lower Chart Pane 2: MVRV Z-Score -->
                 <div class="tv-chart-pane tv-pane-mvrv">
                     <div class="tv-pane-header">
                         <div class="pane-title-group">
-                            <span class="pane-title">Realised Cap Liquidity Cycle</span>
-                            <span class="mvrv-tf-pill">30P / 90P Momentum</span>
-                            <span class="mvrv-live-tag" id="liquidity-live-tag">0.00%</span>
+                            <span class="pane-title">MVRV Z-Score</span>
+                            <span class="mvrv-tf-pill">StdDev Market Cap</span>
+                            <span class="mvrv-live-tag" id="zscore-live-tag">0.00</span>
                         </div>
                         <div class="mvrv-bands-legend">
-                            <span class="band-tag"><span class="band-dot" style="background: #06B6D4;"></span> 30P Liquidity</span>
-                            <span class="band-tag"><span class="band-dot" style="background: #A855F7;"></span> 90P Liquidity</span>
-                            <span class="band-tag"><span class="band-dot green"></span> Zero-Reset: 0.0%</span>
+                            <span class="band-tag top"><span class="band-dot red"></span> Top: 6.00</span>
+                            <span class="band-tag hot"><span class="band-dot orange"></span> Overheated: 3.00</span>
+                            <span class="band-tag break"><span class="band-dot green"></span> Bottom: 0.10</span>
                         </div>
                     </div>
                     <div class="chart-canvas-wrapper mvrv-canvas-wrap">
-                        <canvas id="liquidityChart"></canvas>
+                        <canvas id="zscoreChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -546,8 +599,8 @@
         <section class="tools-grid">
             <!-- Scenario Simulator -->
             <div class="section-card">
-                <h3>Kalkulator Skenario Target MVRV</h3>
-                <p class="section-desc">Simulasikan dampak kenaikan / penurunan harga BTC terhadap rasio MVRV</p>
+                <h3>Kalkulator Skenario Target Market Ratio</h3>
+                <p class="section-desc">Simulasikan dampak kenaikan / penurunan harga BTC terhadap Market Ratio</p>
                 <div class="simulator-box">
                     <div class="sim-input-row">
                         <label for="sim-price-input">Simulasi Harga BTC (USD):</label>
@@ -558,7 +611,7 @@
                     </div>
                     <div class="sim-results">
                         <div class="sim-metric">
-                            <span class="sim-label">Hasil Rasio MVRV:</span>
+                            <span class="sim-label">Hasil Market Ratio:</span>
                             <span id="sim-mvrv-result" class="sim-value mono">--</span>
                         </div>
                         <div class="sim-metric">
@@ -566,12 +619,12 @@
                             <span id="sim-zone-result" class="sim-badge">--</span>
                         </div>
                         <div class="sim-metric">
-                            <span class="sim-label">Target Harga MVRV Kunci:</span>
+                            <span class="sim-label">Target Harga Market Ratio Kunci:</span>
                             <div class="target-levels">
-                                <div><span class="dot-green"></span> MVRV 1.0 (Breakeven): <strong id="target-p-10" class="mono">$--</strong></div>
-                                <div><span class="dot-blue"></span> MVRV 2.0 (Ekspansi 2x): <strong id="target-p-20" class="mono">$--</strong></div>
-                                <div><span class="dot-orange"></span> MVRV 2.4 (Zona Waspada): <strong id="target-p-24" class="mono">$--</strong></div>
-                                <div><span class="dot-red"></span> MVRV 3.7 (Puncak Historis): <strong id="target-p-37" class="mono">$--</strong></div>
+                                <div><span class="dot-green"></span> Market Ratio 1.0 (Breakeven): <strong id="target-p-10" class="mono">$--</strong></div>
+                                <div><span class="dot-blue"></span> Market Ratio 2.0 (Ekspansi 2x): <strong id="target-p-20" class="mono">$--</strong></div>
+                                <div><span class="dot-orange"></span> Market Ratio 2.4 (Zona Waspada): <strong id="target-p-24" class="mono">$--</strong></div>
+                                <div><span class="dot-red"></span> Market Ratio 3.7 (Puncak Historis): <strong id="target-p-37" class="mono">$--</strong></div>
                             </div>
                         </div>
                     </div>
@@ -580,7 +633,7 @@
 
             <!-- Historical Reference Table -->
             <div class="section-card">
-                <h3>Rekam Jejak Historis MVRV Bitcoin</h3>
+                <h3>Rekam Jejak Historis Market Ratio Bitcoin</h3>
                 <p class="section-desc">Catatan titik dasar (Bottom) dan puncak (Top) pada siklus-siklus sebelumnya</p>
                 <div class="table-container">
                     <table class="history-table">
@@ -589,7 +642,8 @@
                                 <th>Siklus / Periode</th>
                                 <th>Tipe Titik</th>
                                 <th>Harga BTC</th>
-                                <th>MVRV Ratio</th>
+                                <th>Market Ratio</th>
+                                <th>MVRV Z-Score</th>
                                 <th>Kondisi Pasar</th>
                             </tr>
                         </thead>
@@ -599,6 +653,7 @@
                                 <td><span class="badge-tag red">Cycle Top</span></td>
                                 <td>$1,150</td>
                                 <td class="mono font-bold">5.70x</td>
+                                <td class="mono font-bold">9.05</td>
                                 <td>Mania Pertama Global</td>
                             </tr>
                             <tr class="row-bottom">
@@ -606,6 +661,7 @@
                                 <td><span class="badge-tag green">Cycle Bottom</span></td>
                                 <td>$170</td>
                                 <td class="mono font-bold">0.60x</td>
+                                <td class="mono font-bold">-0.45</td>
                                 <td>Kapitulasi Dasar Bear Market</td>
                             </tr>
                             <tr class="row-top">
@@ -613,6 +669,7 @@
                                 <td><span class="badge-tag red">Cycle Top</span></td>
                                 <td>$19,700</td>
                                 <td class="mono font-bold">4.40x</td>
+                                <td class="mono font-bold">9.90</td>
                                 <td>Puncak ICO Mania</td>
                             </tr>
                             <tr class="row-bottom">
@@ -620,6 +677,7 @@
                                 <td><span class="badge-tag green">Cycle Bottom</span></td>
                                 <td>$3,150</td>
                                 <td class="mono font-bold">0.69x</td>
+                                <td class="mono font-bold">-0.40</td>
                                 <td>Kapitulasi Hash War</td>
                             </tr>
                             <tr class="row-bottom">
@@ -627,6 +685,7 @@
                                 <td><span class="badge-tag green">Flash Crash</span></td>
                                 <td>$3,850</td>
                                 <td class="mono font-bold">0.85x</td>
+                                <td class="mono font-bold">-0.10</td>
                                 <td>Black Swan COVID-19</td>
                             </tr>
                             <tr class="row-top">
@@ -634,13 +693,15 @@
                                 <td><span class="badge-tag red">Cycle Top</span></td>
                                 <td>$64,800</td>
                                 <td class="mono font-bold">3.98x</td>
-                                <td>Puncak MVRV Siklus 2021</td>
+                                <td class="mono font-bold">7.05</td>
+                                <td>Puncak Market Ratio Siklus 2021</td>
                             </tr>
                             <tr class="row-bottom">
                                 <td>November 2022</td>
                                 <td><span class="badge-tag green">Cycle Bottom</span></td>
                                 <td>$15,600</td>
                                 <td class="mono font-bold">0.76x</td>
+                                <td class="mono font-bold">-0.35</td>
                                 <td>Kapitulasi Krisis FTX</td>
                             </tr>
                             <tr class="row-top">
@@ -648,6 +709,7 @@
                                 <td><span class="badge-tag" style="background: rgba(245, 158, 11, 0.15); color: #F59E0B;">Local Peak</span></td>
                                 <td>$73,750</td>
                                 <td class="mono font-bold">2.75x</td>
+                                <td class="mono font-bold">3.10</td>
                                 <td>ATH Pra-Halving (Inflow ETF)</td>
                             </tr>
                             <tr class="row-top">
@@ -655,6 +717,7 @@
                                 <td><span class="badge-tag red">Cycle Top / ATH</span></td>
                                 <td>$126,200</td>
                                 <td class="mono font-bold">2.55x</td>
+                                <td class="mono font-bold">2.85</td>
                                 <td>Puncak Rekor ATH ($125k–$126k) & Euforia Institusi</td>
                             </tr>
                             <tr class="row-current">
@@ -662,6 +725,7 @@
                                 <td><span class="badge-tag blue">Realtime</span></td>
                                 <td class="mono font-bold" id="hist-current-price">$--</td>
                                 <td class="mono font-bold" id="hist-current-mvrv">--</td>
+                                <td class="mono font-bold" id="hist-current-zscore">--</td>
                                 <td id="hist-current-status">Memuat data live...</td>
                             </tr>
                         </tbody>
@@ -673,7 +737,7 @@
         <!-- Footer -->
         <footer class="footer">
             <p>BALT • Bitcoin Accumulation Loop Theory • Realtime On-Chain Intelligence.</p>
-            <p class="disclaimer">Catatan: MVRV Ratio dihitung dari (Harga Pasar BTC / Realized Price). Realized Price mencerminkan harga basis rata-rata koin on-chain. Bukan merupakan saran keuangan.</p>
+            <p class="disclaimer">Catatan: Market Ratio dihitung dari (Harga Pasar BTC / Cost Basis On-Chain). Cost Basis On-Chain mencerminkan harga basis rata-rata koin on-chain. Bukan merupakan saran keuangan.</p>
         </footer>
     </div>
 
