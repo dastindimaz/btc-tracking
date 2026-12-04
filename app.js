@@ -15,9 +15,9 @@
         { id: '15m', label: '15m', isKline: true, interval: '15m', limit: 70 },
         { id: '1h', label: '1h', isKline: true, interval: '1h', limit: 70 },
         { id: '4h', label: '4h', isKline: true, interval: '4h', limit: 70 },
-        { id: '1d', label: '1D', isKline: true, interval: '1d', limit: 70 },
-        { id: '1w', label: '1W', isKline: true, interval: '1w', limit: 52 },
-        { id: '1M', label: '1M', isKline: true, interval: '1M', limit: 36 }
+        { id: '1d', label: '1D', isKline: true, interval: '1d', limit: 365 },
+        { id: '1w', label: '1W', isKline: true, interval: '1w', limit: 500 },
+        { id: '1M', label: '1M', isKline: true, interval: '1M', limit: 1000 }
     ];
 
     // Global Application State
@@ -633,7 +633,7 @@
 
             const rawKlines = await res.json();
             // Kline format: [openTime, open, high, low, close, volume, closeTime, ...]
-            state.klineData = rawKlines.map(k => {
+            let klines = rawKlines.map(k => {
                 const openTime = new Date(k[0]);
                 let timeStr = '';
                 if (interval === '1M') {
@@ -652,6 +652,52 @@
 
                 return { time: timeStr, o: open, h: high, l: low, c: close, mvrv: mvrv, timestamp: k[0] };
             });
+
+            // For 1M timeframe, prepend historical BTC data from 2010 to Jul 2017 via Blockchain.info
+            if (interval === '1M' && klines.length > 0) {
+                try {
+                    const firstBinanceTs = klines[0].timestamp;
+                    const histRes = await fetch('https://api.blockchain.info/charts/market-price?timespan=all&format=json&cors=true');
+                    if (histRes.ok) {
+                        const histJson = await histRes.json();
+                        if (histJson && Array.isArray(histJson.values)) {
+                            const monthlyMap = new Map();
+                            for (const pt of histJson.values) {
+                                const ms = pt.x * 1000;
+                                const price = pt.y;
+                                if (ms >= firstBinanceTs || price <= 0) continue;
+                                const d = new Date(ms);
+                                const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+                                if (!monthlyMap.has(key)) {
+                                    monthlyMap.set(key, {
+                                        time: d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }),
+                                        o: price,
+                                        h: price,
+                                        l: price,
+                                        c: price,
+                                        mvrv: price / state.realizedPrice,
+                                        timestamp: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)
+                                    });
+                                } else {
+                                    const m = monthlyMap.get(key);
+                                    m.h = Math.max(m.h, price);
+                                    m.l = Math.min(m.l, price);
+                                    m.c = price;
+                                    m.mvrv = price / state.realizedPrice;
+                                }
+                            }
+                            const preBinance = Array.from(monthlyMap.values()).sort((a, b) => a.timestamp - b.timestamp);
+                            if (preBinance.length > 0) {
+                                klines = preBinance.concat(klines);
+                            }
+                        }
+                    }
+                } catch (histErr) {
+                    console.warn('Pre-2017 historical fetch skipped:', histErr);
+                }
+            }
+
+            state.klineData = klines;
 
             // Update OHLC display from the latest candle
             if (state.klineData.length > 0) {
