@@ -434,8 +434,10 @@
         }
 
         // MVRV Z-Score = (Market Cap - Realized Cap) / StdDev(Market Cap)
-        const stdDevProxy = realizedCap * 0.52;
-        const zScore = stdDevProxy > 0 ? (marketCap - realizedCap) / stdDevProxy : 0;
+        const rCap = data.realizedCapUSD || (state.realizedPrice * state.circulatingSupply);
+        const mCap = data.marketCapUSD || (state.btcPrice * state.circulatingSupply);
+        const stdDevProxy = rCap * 0.52;
+        const zScore = stdDevProxy > 0 ? (mCap - rCap) / stdDevProxy : 0;
         const zValEl = document.getElementById('mvrv-zscore-val');
         const zBadgeEl = document.getElementById('zscore-badge');
         const zDescEl = document.getElementById('zscore-desc');
@@ -463,12 +465,18 @@
             }
         }
 
-        // Balanced Price distance %
+        // Balanced Price distance % & green signal when spot <= balancedPrice * 1.05
         const bpDiffEl = document.getElementById('balanced-diff-pct');
-        if (bpDiffEl && state.balancedPrice > 0 && state.btcPrice > 0) {
+        const bpCardEl = document.getElementById('card-balanced-price');
+        if (state.balancedPrice > 0 && state.btcPrice > 0) {
             const bpDiff = ((state.btcPrice - state.balancedPrice) / state.balancedPrice) * 100;
-            bpDiffEl.textContent = `${bpDiff >= 0 ? '+' : ''}${bpDiff.toFixed(1)}%`;
-            bpDiffEl.style.color = bpDiff >= 0 ? '#10B981' : '#EF4444';
+            if (bpDiffEl) {
+                bpDiffEl.textContent = `${bpDiff >= 0 ? '+' : ''}${bpDiff.toFixed(1)}%`;
+                bpDiffEl.style.color = bpDiff >= 0 ? '#10B981' : '#EF4444';
+            }
+            if (bpCardEl) {
+                bpCardEl.classList.toggle('signal-bottom', state.btcPrice <= state.balancedPrice * 1.05);
+            }
         }
         if (el.histCurrentStatus) el.histCurrentStatus.textContent = data.zoneLabel;
 
