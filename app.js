@@ -422,6 +422,17 @@
         if (el.histCurrentPrice) el.histCurrentPrice.textContent = `$${formatUSD(state.btcPrice, 2)}`;
         if (el.histCurrentMvrv) el.histCurrentMvrv.textContent = `${state.mvrvRatio.toFixed(2)}x`;
 
+        // Toggle dynamic card colors: Bottom (Green = Accumulate) / Peak (Red = Exit)
+        const mvrvCardEl = document.getElementById('mvrv-card');
+        if (mvrvCardEl) {
+            mvrvCardEl.classList.remove('signal-bottom', 'signal-peak');
+            if (state.currentZone === 'under') {
+                mvrvCardEl.classList.add('signal-bottom');
+            } else if (state.currentZone === 'hot' || state.currentZone === 'top') {
+                mvrvCardEl.classList.add('signal-peak');
+            }
+        }
+
         // MVRV Z-Score = (Market Cap - Realized Cap) / StdDev(Market Cap)
         const stdDevProxy = realizedCap * 0.52;
         const zScore = stdDevProxy > 0 ? (marketCap - realizedCap) / stdDevProxy : 0;
