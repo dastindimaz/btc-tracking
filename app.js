@@ -811,9 +811,13 @@
                 wickDownColor: '#EF4444'
             });
 
-            // Show OHLC + Market Ratio + MVRV Z-Score on crosshair hover
+            // Show OHLC + Market Ratio + MVRV Z-Score on crosshair hover (toolbar + floating tooltip)
+            const tvTooltip = document.getElementById('tv-floating-tooltip');
             priceChartInstance.subscribeCrosshairMove(param => {
-                if (!param || !param.time || !param.seriesData) return;
+                if (!param || !param.time || !param.seriesData || !param.point) {
+                    if (tvTooltip) tvTooltip.style.display = 'none';
+                    return;
+                }
                 const bar = param.seriesData.get(candlestickSeries);
                 if (bar && bar.close !== undefined) {
                     updateOHLCDisplay(bar.open, bar.high, bar.low, bar.close);
@@ -823,6 +827,31 @@
                     if (el.indicatorLiveTag) el.indicatorLiveTag.textContent = `${mr.toFixed(3)}x`;
                     const zTag = document.getElementById('zscore-live-tag');
                     if (zTag) zTag.textContent = zs.toFixed(2);
+
+                    if (tvTooltip) {
+                        const d = new Date(param.time * 1000);
+                        const locale = state.language === 'en' ? 'en-US' : 'id-ID';
+                        const dateStr = state.currentTimeframe === '1M'
+                            ? d.toLocaleDateString(locale, { month: 'short', year: 'numeric' })
+                            : (state.currentTimeframe === '1d' || state.currentTimeframe === '1w')
+                                ? d.toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })
+                                : d.toLocaleString(locale, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+
+                        tvTooltip.innerHTML =
+                            `<div style="color:#94a3b8;margin-bottom:4px;font-size:10px;">${dateStr}</div>` +
+                            `<div style="color:#F7931A;font-weight:700;">BTC: $${formatUSD(bar.close, 2)}</div>` +
+                            `<div style="color:#3B82F6;">Market Ratio: <b>${mr.toFixed(3)}x</b></div>` +
+                            `<div style="color:#A78BFA;">MVRV Z-Score: <b>${zs.toFixed(2)}</b></div>`;
+                        tvTooltip.style.display = 'block';
+
+                        const containerW = tvContainer.clientWidth || 600;
+                        const left = Math.min(param.point.x + 16, containerW - 185);
+                        const top = Math.max(8, param.point.y - 40);
+                        tvTooltip.style.left = `${Math.max(8, left)}px`;
+                        tvTooltip.style.top = `${top}px`;
+                    }
+                } else if (tvTooltip) {
+                    tvTooltip.style.display = 'none';
                 }
             });
         }
