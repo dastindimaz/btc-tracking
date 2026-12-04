@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Chart.js for real-time dynamic streaming charts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- TradingView Lightweight Charts for BTC Candlestick -->
+    <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -537,7 +539,7 @@
                         </div>
                     </div>
                     <div class="chart-canvas-wrapper price-canvas-wrap">
-                        <canvas id="priceChart"></canvas>
+                        <div id="tv-price-chart" style="width: 100%; height: 100%;"></div>
                     </div>
                 </div>
 

@@ -181,6 +181,7 @@
 
     // Chart instances
     let priceChartInstance = null;
+    let candlestickSeries = null;
     let mvrvChartInstance = null;
     let zscoreChartInstance = null;
 
@@ -720,80 +721,50 @@
     }
 
     function initDualCharts() {
-        const priceCanvas = document.getElementById('priceChart');
         const mvrvCanvas = document.getElementById('mvrvChart');
-        if (!priceCanvas || !mvrvCanvas) return;
-
-        const ctxPrice = priceCanvas.getContext('2d');
+        if (!mvrvCanvas) return;
         const ctxMVRV = mvrvCanvas.getContext('2d');
 
-        // Upper Pane: BTC/USD Price Chart
-        const priceGrad = ctxPrice.createLinearGradient(0, 0, 0, 280);
-        priceGrad.addColorStop(0, 'rgba(247, 147, 26, 0.28)');
-        priceGrad.addColorStop(1, 'rgba(247, 147, 26, 0.0)');
-
-        priceChartInstance = new Chart(ctxPrice, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'BTC/USD Price',
-                    data: [],
-                    borderColor: '#F7931A',
-                    backgroundColor: priceGrad,
-                    borderWidth: 2,
-                    fill: true,
-                    tension: 0.2,
-                    pointRadius: 0,
-                    pointHoverRadius: 4,
-                    pointHoverBackgroundColor: '#FFFFFF',
-                    pointHoverBorderColor: '#F7931A'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: false,
-                interaction: {
-                    mode: 'index',
-                    intersect: false
+        // 1. TradingView Lightweight Charts (BTC/USD Candlestick)
+        const tvContainer = document.getElementById('tv-price-chart');
+        if (tvContainer && typeof LightweightCharts !== 'undefined') {
+            priceChartInstance = LightweightCharts.createChart(tvContainer, {
+                autoSize: true,
+                layout: {
+                    background: { type: 'solid', color: 'transparent' },
+                    textColor: '#94a3b8',
+                    fontFamily: 'JetBrains Mono, monospace',
+                    fontSize: 11
                 },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                        titleColor: '#94a3b8',
-                        bodyColor: '#F7931A',
-                        borderColor: 'rgba(247, 147, 26, 0.3)',
-                        borderWidth: 1,
-                        padding: 10,
-                        callbacks: {
-                            title: (items) => formatChartTooltipTitle(items && items[0] ? items[0].dataIndex : -1),
-                            label: (context) => `Harga BTC: $${formatUSD(context.parsed.y, 2)}`
-                        }
-                    }
+                grid: {
+                    vertLines: { color: 'rgba(255, 255, 255, 0.04)' },
+                    horzLines: { color: 'rgba(255, 255, 255, 0.04)' }
                 },
-                scales: {
-                    x: {
-                        grid: { color: 'rgba(255, 255, 255, 0.03)' },
-                        ticks: {
-                            color: '#64748b',
-                            font: { family: 'JetBrains Mono', size: 10 },
-                            maxTicksLimit: 10
-                        }
-                    },
-                    y: {
-                        position: 'right',
-                        grid: { color: 'rgba(255, 255, 255, 0.04)' },
-                        ticks: {
-                            color: '#F7931A',
-                            font: { family: 'JetBrains Mono', size: 10 },
-                            callback: v => `$${v.toLocaleString()}`
-                        }
-                    }
+                crosshair: {
+                    mode: LightweightCharts.CrosshairMode.Normal
+                },
+                rightPriceScale: {
+                    borderColor: 'rgba(255, 255, 255, 0.08)'
+                },
+                timeScale: {
+                    borderColor: 'rgba(255, 255, 255, 0.08)',
+                    timeVisible: true,
+                    secondsVisible: false
+                },
+                localization: {
+                    priceFormatter: p => '$' + formatUSD(p, 0)
                 }
-            }
-        });
+            });
+
+            candlestickSeries = priceChartInstance.addCandlestickSeries({
+                upColor: '#10B981',
+                downColor: '#EF4444',
+                borderUpColor: '#10B981',
+                borderDownColor: '#EF4444',
+                wickUpColor: '#10B981',
+                wickDownColor: '#EF4444'
+            });
+        }
 
         // Lower Pane: MVRV Indicator Sub-Pane
         const mvrvGrad = ctxMVRV.createLinearGradient(0, 0, 0, 150);
@@ -1014,10 +985,26 @@
         const line24 = new Array(count).fill(2.40);
         const line10 = new Array(count).fill(1.00);
 
-        // Update Price Chart
-        priceChartInstance.data.labels = labels;
-        priceChartInstance.data.datasets[0].data = prices;
-        priceChartInstance.update('none');
+        // Update TradingView Candlestick Chart
+        if (candlestickSeries && dataArray.length > 0) {
+            const candles = [];
+            let lastTs = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                const d = dataArray[i];
+                let ts = d.timestamp ? Math.floor(d.timestamp / 1000) : (Math.floor(Date.now() / 1000) - (dataArray.length - i));
+                if (ts <= lastTs) ts = lastTs + 1;
+                lastTs = ts;
+                candles.push({
+                    time: ts,
+                    open: d.o !== undefined ? d.o : d.c,
+                    high: d.h !== undefined ? d.h : d.c,
+                    low: d.l !== undefined ? d.l : d.c,
+                    close: d.c
+                });
+            }
+            candlestickSeries.setData(candles);
+            priceChartInstance.timeScale().fitContent();
+        }
 
         // Update MVRV Chart
         mvrvChartInstance.data.labels = labels;
@@ -1072,12 +1059,21 @@
                 updateOHLCDisplay(lastCandle.o, lastCandle.h, lastCandle.l, lastCandle.c);
 
                 // Update the last point in both chart datasets
-                const lastIdx = priceChartInstance.data.datasets[0].data.length - 1;
+                const lastIdx = mvrvChartInstance.data.datasets[0].data.length - 1;
                 if (lastIdx >= 0) {
-                    priceChartInstance.data.datasets[0].data[lastIdx] = currentPrice;
                     mvrvChartInstance.data.datasets[0].data[lastIdx] = currentMvrv;
-                    priceChartInstance.update('none');
                     mvrvChartInstance.update('none');
+                }
+                if (candlestickSeries && state.klineData.length > 0) {
+                    const lastCandle = state.klineData[state.klineData.length - 1];
+                    const ts = lastCandle.timestamp ? Math.floor(lastCandle.timestamp / 1000) : Math.floor(Date.now() / 1000);
+                    candlestickSeries.update({
+                        time: ts,
+                        open: lastCandle.o,
+                        high: Math.max(lastCandle.h, currentPrice),
+                        low: Math.min(lastCandle.l, currentPrice),
+                        close: currentPrice
+                    });
                 }
             }
         }
@@ -1606,11 +1602,16 @@
         const gridColor = isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.03)';
         const tickColor = isLight ? '#475569' : '#64748b';
 
-        if (priceChartInstance && priceChartInstance.options) {
-            priceChartInstance.options.scales.x.grid.color = gridColor;
-            priceChartInstance.options.scales.x.ticks.color = tickColor;
-            priceChartInstance.options.scales.y.grid.color = gridColor;
-            priceChartInstance.update('none');
+        if (priceChartInstance && typeof priceChartInstance.applyOptions === 'function') {
+            priceChartInstance.applyOptions({
+                layout: {
+                    textColor: isLight ? '#475569' : '#94a3b8'
+                },
+                grid: {
+                    vertLines: { color: isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.04)' },
+                    horzLines: { color: isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.04)' }
+                }
+            });
         }
         if (mvrvChartInstance && mvrvChartInstance.options) {
             mvrvChartInstance.options.scales.x.grid.color = gridColor;
