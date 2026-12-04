@@ -188,6 +188,7 @@
     let overlayZscoreSeries = null;
     let mvrvChartInstance = null;
     let zscoreChartInstance = null;
+    let nuplChartInstance = null;
 
     // ===================================================================
     // Audio Synthesizer (Web Audio API)
@@ -467,6 +468,39 @@
                 zBadgeEl.textContent = 'CYCLE TOP';
                 zBadgeEl.className = 'badge badge-danger';
                 zDescEl.textContent = 'Zona Merah Historis (Puncak Euforia Siklus)';
+            }
+        }
+
+        // NUPL = (Market Value - Realized Value) / Market Value * 100
+        const nuplPct = mCap > 0 ? ((mCap - rCap) / mCap) * 100 : 0;
+        const nuplValEl = document.getElementById('nupl-val');
+        const nuplBadgeEl = document.getElementById('nupl-badge');
+        const nuplDescEl = document.getElementById('nupl-desc');
+        const nuplCardEl = document.getElementById('card-nupl');
+
+        if (nuplValEl) nuplValEl.textContent = `${nuplPct.toFixed(1)}%`;
+        if (nuplCardEl) {
+            nuplCardEl.classList.remove('signal-bottom', 'signal-peak');
+            if (nuplPct < 0) nuplCardEl.classList.add('signal-bottom');
+            else if (nuplPct > 50) nuplCardEl.classList.add('signal-peak');
+        }
+        if (nuplBadgeEl && nuplDescEl) {
+            if (nuplPct < 0) {
+                nuplBadgeEl.textContent = 'CAPITULATION';
+                nuplBadgeEl.className = 'badge badge-live';
+                nuplDescEl.textContent = 'Zona Ketakutan / Kapitulasi (Potensi Bottom)';
+            } else if (nuplPct < 25) {
+                nuplBadgeEl.textContent = 'HOPE / FEAR';
+                nuplBadgeEl.className = 'badge badge-info';
+                nuplDescEl.textContent = 'Fase pemulihan awal dari zona modal';
+            } else if (nuplPct <= 50) {
+                nuplBadgeEl.textContent = 'OPTIMISM';
+                nuplBadgeEl.className = 'badge badge-info';
+                nuplDescEl.textContent = 'Mayoritas holder profit sehat (Ekspansi)';
+            } else {
+                nuplBadgeEl.textContent = 'GREED / PEAK';
+                nuplBadgeEl.className = 'badge badge-danger';
+                nuplDescEl.textContent = 'Keserakahan Tinggi (>50%) — Waspada Puncak';
             }
         }
 
@@ -866,7 +900,8 @@
                             `<div style="color:#94a3b8;margin-bottom:4px;font-size:10px;">${dateStr}</div>` +
                             `<div style="color:#F7931A;font-weight:700;">BTC: $${formatUSD(bar.close, 2)}</div>` +
                             `<div style="color:#3B82F6;">Market Ratio: <b>${mr.toFixed(3)}x</b></div>` +
-                            `<div style="color:#A78BFA;">MVRV Z-Score: <b>${zs.toFixed(2)}</b></div>`;
+                            `<div style="color:#A78BFA;">MVRV Z-Score: <b>${zs.toFixed(2)}</b></div>` +
+                            `<div style="color:#10B981;">NUPL: <b>${(((bar.close - rp) / bar.close) * 100).toFixed(1)}%</b></div>`;
                         tvTooltip.style.display = 'block';
 
                         const containerW = tvContainer.clientWidth || 600;
@@ -1093,6 +1128,97 @@
         }
     }
 
+        // 4. NUPL Sub-Chart
+        const nuplEl = document.getElementById('nuplChart');
+        if (nuplEl) {
+            const ctxNupl = nuplEl.getContext('2d');
+            nuplChartInstance = new Chart(ctxNupl, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'NUPL (%)',
+                            data: [],
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: true,
+                            tension: 0.2
+                        },
+                        {
+                            label: 'Greed (50%)',
+                            data: [],
+                            borderColor: 'rgba(239, 68, 68, 0.5)',
+                            borderWidth: 1,
+                            borderDash: [4, 4],
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: 'Capitulation (0%)',
+                            data: [],
+                            borderColor: 'rgba(16, 185, 129, 0.5)',
+                            borderWidth: 1,
+                            borderDash: [4, 4],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#94a3b8',
+                            bodyColor: '#10B981',
+                            borderColor: 'rgba(16, 185, 129, 0.35)',
+                            borderWidth: 1,
+                            padding: 8,
+                            callbacks: {
+                                title: (items) => formatChartTooltipTitle(items && items[0] ? items[0].dataIndex : -1),
+                                label: (context) => {
+                                    if (context.datasetIndex === 0) {
+                                        return `NUPL: ${context.parsed.y.toFixed(1)}%`;
+                                    }
+                                    return null;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            ticks: {
+                                color: '#64748b',
+                                font: { family: 'JetBrains Mono', size: 10 },
+                                maxTicksLimit: 10
+                            }
+                        },
+                        y: {
+                            position: 'right',
+                            suggestedMin: -20,
+                            suggestedMax: 75,
+                            grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                            ticks: {
+                                color: '#10B981',
+                                font: { family: 'JetBrains Mono', size: 10 },
+                                callback: v => `${v.toFixed(0)}%`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
     function renderChartsFromData(dataArray) {
         if (!priceChartInstance || !mvrvChartInstance) return;
 
@@ -1157,6 +1283,24 @@
                 const latestZ = zScores[zScores.length - 1];
                 zTag.textContent = latestZ.toFixed(2);
                 zTag.style.color = latestZ <= 0.1 ? '#10B981' : (latestZ >= 3.0 ? '#EF4444' : '#A78BFA');
+            }
+        }
+
+        // Update NUPL Chart
+        if (nuplChartInstance) {
+            const rp = state.realizedPrice || 53500;
+            const nupls = prices.map(p => p > 0 ? ((p - rp) / p) * 100 : 0);
+            nuplChartInstance.data.labels = labels;
+            nuplChartInstance.data.datasets[0].data = nupls;
+            nuplChartInstance.data.datasets[1].data = new Array(count).fill(50);
+            nuplChartInstance.data.datasets[2].data = new Array(count).fill(0);
+            nuplChartInstance.update('none');
+
+            const nuplTag = document.getElementById('nupl-live-tag');
+            if (nuplTag && nupls.length > 0) {
+                const latestN = nupls[nupls.length - 1];
+                nuplTag.textContent = `${latestN.toFixed(1)}%`;
+                nuplTag.style.color = latestN < 0 ? '#10B981' : (latestN > 50 ? '#EF4444' : '#10B981');
             }
         }
     }

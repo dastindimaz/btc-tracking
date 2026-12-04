@@ -391,6 +391,32 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Card 8: NUPL (Net Unrealized Profit/Loss) -->
+            <div class="metric-card" id="card-nupl">
+                <div class="card-header">
+                    <span class="card-label">NUPL (NET UNREALIZED P/L)</span>
+                    <span class="badge" id="nupl-badge">OPTIMISM</span>
+                </div>
+                <div class="card-body">
+                    <div class="mvrv-ratio-display">
+                        <span id="nupl-val" class="super-metric mono">0.0%</span>
+                    </div>
+                    <div class="metric-delta text-neutral">
+                        <span id="nupl-desc">Menghitung Net Unrealized Profit/Loss...</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="sub-stat">
+                        <span>Capitulation:</span>
+                        <strong class="mono">&lt; 0%</strong>
+                    </div>
+                    <div class="sub-stat">
+                        <span>Greed / Peak:</span>
+                        <strong class="mono">&gt; 50%</strong>
+                    </div>
+                </div>
+            </div>
         </main>
 
         <!-- Speedometer & Visual Zone Section -->
@@ -596,6 +622,31 @@
                     </div>
                     <div class="chart-canvas-wrapper mvrv-canvas-wrap">
                         <canvas id="zscoreChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Resizer / Separator Bar 3 -->
+                <div class="tv-pane-separator">
+                    <div class="separator-line"></div>
+                    <span class="separator-label">NUPL (NET UNREALIZED PROFIT/LOSS)</span>
+                    <div class="separator-line"></div>
+                </div>
+
+                <!-- Lower Chart Pane 3: NUPL -->
+                <div class="tv-chart-pane tv-pane-mvrv">
+                    <div class="tv-pane-header">
+                        <div class="pane-title-group">
+                            <span class="pane-title">NUPL (%)</span>
+                            <span class="mvrv-tf-pill">(MV − RV) / MV</span>
+                            <span class="mvrv-live-tag" id="nupl-live-tag">0.0%</span>
+                        </div>
+                        <div class="mvrv-bands-legend">
+                            <span class="band-tag top"><span class="band-dot red"></span> Greed: &gt;50%</span>
+                            <span class="band-tag break"><span class="band-dot green"></span> Capitulation: &lt;0%</span>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrapper mvrv-canvas-wrap">
+                        <canvas id="nuplChart"></canvas>
                     </div>
                 </div>
                 </div><!-- /#subpanels-wrapper -->
