@@ -524,6 +524,7 @@
                             <span>L: <strong id="ohlc-l" class="mono">--</strong></span>
                             <span>C: <strong id="ohlc-c" class="mono">--</strong></span>
                         </div>
+                        <button id="btn-toggle-overlay" class="tv-btn" title="Gabungkan / Pisahkan Grafik Indikator">Overlay</button>
                         <button id="btn-pause-chart" class="tv-btn" title="Jeda / Lanjutkan Pembaruan" data-i18n-pause="1">Jeda</button>
                         <button id="btn-reset-zoom" class="tv-btn" title="Reset Tampilan" data-i18n="btn_reset_zoom">Reset</button>
                     </div>
@@ -544,6 +545,8 @@
                     </div>
                 </div>
 
+                <!-- Sub-panels wrapper (toggled when Overlay mode is active) -->
+                <div id="subpanels-wrapper">
                 <!-- Resizer / Separator Bar -->
                 <div class="tv-pane-separator">
                     <div class="separator-line"></div>
@@ -595,6 +598,7 @@
                         <canvas id="zscoreChart"></canvas>
                     </div>
                 </div>
+                </div><!-- /#subpanels-wrapper -->
             </div>
         </section>
 

@@ -36,6 +36,7 @@
         wsSource: 'binance',         // 'binance' | 'coinbase'
         soundEnabled: true,
         chartPaused: false,
+        overlayMode: false,
         theme: 'system',             // 'dark' | 'light' | 'system'
         telegramChatId: '',
         telegramBotToken: '',
@@ -73,6 +74,7 @@
         }
         const savedBP = localStorage.getItem('balt_balanced_price');
         if (savedBP && !isNaN(parseFloat(savedBP))) state.balancedPrice = parseFloat(savedBP);
+        state.overlayMode = localStorage.getItem('balt_overlay_mode') === 'true';
         state.theme = localStorage.getItem('balt_theme') || 'system';
         state.language = localStorage.getItem('balt_language') || 'id';
         state.telegramChatId = localStorage.getItem('balt_tg_chat_id') || '';
@@ -182,6 +184,8 @@
     // Chart instances
     let priceChartInstance = null;
     let candlestickSeries = null;
+    let overlayMvrvSeries = null;
+    let overlayZscoreSeries = null;
     let mvrvChartInstance = null;
     let zscoreChartInstance = null;
 
@@ -792,6 +796,10 @@
                 rightPriceScale: {
                     borderColor: 'rgba(255, 255, 255, 0.08)'
                 },
+                leftPriceScale: {
+                    visible: state.overlayMode,
+                    borderColor: 'rgba(255, 255, 255, 0.08)'
+                },
                 timeScale: {
                     borderColor: 'rgba(255, 255, 255, 0.08)',
                     timeVisible: true,
@@ -809,6 +817,23 @@
                 borderDownColor: '#EF4444',
                 wickUpColor: '#10B981',
                 wickDownColor: '#EF4444'
+            });
+
+            overlayMvrvSeries = priceChartInstance.addLineSeries({
+                priceScaleId: 'left',
+                color: '#3B82F6',
+                lineWidth: 2,
+                visible: state.overlayMode,
+                title: 'Market Ratio'
+            });
+
+            overlayZscoreSeries = priceChartInstance.addLineSeries({
+                priceScaleId: 'left',
+                color: '#A855F7',
+                lineWidth: 2,
+                lineStyle: 2,
+                visible: state.overlayMode,
+                title: 'MVRV Z-Score'
             });
 
             // Show OHLC + Market Ratio + MVRV Z-Score on crosshair hover (toolbar + floating tooltip)
@@ -1098,6 +1123,13 @@
                 });
             }
             candlestickSeries.setData(candles);
+            if (overlayMvrvSeries && overlayZscoreSeries) {
+                const rp = state.realizedPrice || 53500;
+                const mrData = candles.map(c => ({ time: c.time, value: c.close / rp }));
+                const zsData = candles.map(c => ({ time: c.time, value: (c.close - rp) / (rp * 0.52) }));
+                overlayMvrvSeries.setData(mrData);
+                overlayZscoreSeries.setData(zsData);
+            }
             priceChartInstance.timeScale().fitContent();
         }
 
@@ -1956,6 +1988,31 @@
 
             document.addEventListener('click', () => {
                 if (el.tfDropdownMenu) el.tfDropdownMenu.classList.add('hidden');
+            });
+        }
+
+        // Overlay Mode Toggle Button
+        const btnToggleOverlay = document.getElementById('btn-toggle-overlay');
+        function applyChartLayoutMode(isOverlay) {
+            state.overlayMode = isOverlay;
+            try { localStorage.setItem('balt_overlay_mode', String(isOverlay)); } catch (e) {}
+            const wrapper = document.getElementById('subpanels-wrapper');
+            if (wrapper) wrapper.classList.toggle('hidden', isOverlay);
+            if (priceChartInstance) {
+                priceChartInstance.applyOptions({ leftPriceScale: { visible: isOverlay } });
+            }
+            if (overlayMvrvSeries) overlayMvrvSeries.applyOptions({ visible: isOverlay });
+            if (overlayZscoreSeries) overlayZscoreSeries.applyOptions({ visible: isOverlay });
+            if (btnToggleOverlay) {
+                btnToggleOverlay.textContent = isOverlay ? 'Overlay: ON' : 'Overlay';
+                btnToggleOverlay.style.background = isOverlay ? 'rgba(59, 130, 246, 0.22)' : '';
+                btnToggleOverlay.style.color = isOverlay ? '#60A5FA' : '';
+            }
+        }
+        applyChartLayoutMode(state.overlayMode);
+        if (btnToggleOverlay) {
+            btnToggleOverlay.addEventListener('click', () => {
+                applyChartLayoutMode(!state.overlayMode);
             });
         }
 
