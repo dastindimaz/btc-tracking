@@ -1126,7 +1126,6 @@
                 }
             });
         }
-    }
 
         // 4. NUPL Sub-Chart
         const nuplEl = document.getElementById('nuplChart');
