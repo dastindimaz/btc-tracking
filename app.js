@@ -810,6 +810,21 @@
                 wickUpColor: '#10B981',
                 wickDownColor: '#EF4444'
             });
+
+            // Show OHLC + Market Ratio + MVRV Z-Score on crosshair hover
+            priceChartInstance.subscribeCrosshairMove(param => {
+                if (!param || !param.time || !param.seriesData) return;
+                const bar = param.seriesData.get(candlestickSeries);
+                if (bar && bar.close !== undefined) {
+                    updateOHLCDisplay(bar.open, bar.high, bar.low, bar.close);
+                    const rp = state.realizedPrice || 53500;
+                    const mr = bar.close / rp;
+                    const zs = (bar.close - rp) / (rp * 0.52);
+                    if (el.indicatorLiveTag) el.indicatorLiveTag.textContent = `${mr.toFixed(3)}x`;
+                    const zTag = document.getElementById('zscore-live-tag');
+                    if (zTag) zTag.textContent = zs.toFixed(2);
+                }
+            });
         }
 
         // Lower Pane: MVRV Indicator Sub-Pane
@@ -888,7 +903,7 @@
                             title: (items) => formatChartTooltipTitle(items && items[0] ? items[0].dataIndex : -1),
                             label: (context) => {
                                 if (context.datasetIndex === 0) {
-                                    return `Market Ratio: ${context.parsed.y.toFixed(3)}x`;
+                                    const mr = context.parsed.y; const zs = (mr - 1.0) / 0.52; return [`Market Ratio: ${mr.toFixed(3)}x`, `MVRV Z-Score: ${zs.toFixed(2)}`];
                                 }
                                 return null;
                             }
@@ -986,7 +1001,12 @@
                                 title: (items) => formatChartTooltipTitle(items && items[0] ? items[0].dataIndex : -1),
                                 label: (context) => {
                                     if (context.datasetIndex === 0) {
-                                        return `MVRV Z-Score: ${context.parsed.y.toFixed(2)}`;
+                                        const zs = context.parsed.y;
+                                        const mr = 1.0 + (zs * 0.52);
+                                        return [
+                                            `MVRV Z-Score: ${zs.toFixed(2)}`,
+                                            `Market Ratio: ${mr.toFixed(3)}x`
+                                        ];
                                     }
                                     return null;
                                 }
