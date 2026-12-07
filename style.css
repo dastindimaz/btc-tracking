@@ -474,6 +474,22 @@ body {
     box-shadow: 0 4px 20px -4px rgba(16, 185, 129, 0.18);
 }
 
+@media (prefers-color-scheme: light) {
+    [data-theme="system"] .highlight-card {
+        background: linear-gradient(180deg, rgba(59, 130, 246, 0.08) 0%, rgba(255, 255, 255, 0.95) 100%);
+    }
+    [data-theme="system"] .bottom-model-card {
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, rgba(255, 255, 255, 0.96) 100%);
+        box-shadow: 0 4px 20px -4px rgba(16, 185, 129, 0.18);
+    }
+    [data-theme="system"] .metric-card.signal-bottom {
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.16) 0%, rgba(236, 253, 245, 0.96) 100%) !important;
+    }
+    [data-theme="system"] .metric-card.signal-peak {
+        background: linear-gradient(180deg, rgba(239, 68, 68, 0.16) 0%, rgba(254, 242, 242, 0.96) 100%) !important;
+    }
+}
+
 /* Dynamic Signal States: Bottom (Green = Accumulate) & Peak (Red = Exit) */
 .metric-card.signal-bottom {
     border-color: rgba(16, 185, 129, 0.65) !important;
