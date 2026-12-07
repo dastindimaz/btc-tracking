@@ -455,19 +455,19 @@
             if (zScore <= 0.1) {
                 zBadgeEl.textContent = 'ACCUMULATION';
                 zBadgeEl.className = 'badge badge-live';
-                zDescEl.textContent = 'Zona Hijau (Bottom Siklus / Diskon Ekstrem)';
+                zDescEl.textContent = state.language === 'en' ? 'Green Zone (Cycle Bottom / Extreme Discount)' : 'Zona Hijau (Bottom Siklus / Diskon Ekstrem)';
             } else if (zScore < 3.0) {
                 zBadgeEl.textContent = 'FAIR VALUE';
                 zBadgeEl.className = 'badge badge-info';
-                zDescEl.textContent = 'Pertumbuhan sehat di antara Cost Basis & Overheated';
+                zDescEl.textContent = state.language === 'en' ? 'Healthy growth between Cost Basis & Overheated' : 'Pertumbuhan sehat di antara Cost Basis & Overheated';
             } else if (zScore < 6.0) {
                 zBadgeEl.textContent = 'OVERHEATED';
                 zBadgeEl.className = 'badge badge-warning';
-                zDescEl.textContent = 'Pasar mulai panas, waspada aksi profit taking';
+                zDescEl.textContent = state.language === 'en' ? 'Market heating up, watch for profit taking' : 'Pasar mulai panas, waspada aksi profit taking';
             } else {
                 zBadgeEl.textContent = 'CYCLE TOP';
                 zBadgeEl.className = 'badge badge-danger';
-                zDescEl.textContent = 'Zona Merah Historis (Puncak Euforia Siklus)';
+                zDescEl.textContent = state.language === 'en' ? 'Historical Red Zone (Cycle Euphoria Peak)' : 'Zona Merah Historis (Puncak Euforia Siklus)';
             }
         }
 
@@ -488,19 +488,19 @@
             if (nuplPct < 0) {
                 nuplBadgeEl.textContent = 'CAPITULATION';
                 nuplBadgeEl.className = 'badge badge-live';
-                nuplDescEl.textContent = 'Zona Ketakutan / Kapitulasi (Potensi Bottom)';
+                nuplDescEl.textContent = state.language === 'en' ? 'Fear / Capitulation Zone (Potential Bottom)' : 'Zona Ketakutan / Kapitulasi (Potensi Bottom)';
             } else if (nuplPct < 25) {
                 nuplBadgeEl.textContent = 'HOPE / FEAR';
                 nuplBadgeEl.className = 'badge badge-info';
-                nuplDescEl.textContent = 'Fase pemulihan awal dari zona modal';
+                nuplDescEl.textContent = state.language === 'en' ? 'Early recovery phase from cost basis' : 'Fase pemulihan awal dari zona modal';
             } else if (nuplPct <= 50) {
                 nuplBadgeEl.textContent = 'OPTIMISM';
                 nuplBadgeEl.className = 'badge badge-info';
-                nuplDescEl.textContent = 'Mayoritas holder profit sehat (Ekspansi)';
+                nuplDescEl.textContent = state.language === 'en' ? 'Majority of holders in healthy profit (Expansion)' : 'Mayoritas holder profit sehat (Ekspansi)';
             } else {
                 nuplBadgeEl.textContent = 'GREED / PEAK';
                 nuplBadgeEl.className = 'badge badge-danger';
-                nuplDescEl.textContent = 'Keserakahan Tinggi (>50%) — Waspada Puncak';
+                nuplDescEl.textContent = state.language === 'en' ? 'High Greed (>50%) — Watch for Cycle Top' : 'Keserakahan Tinggi (>50%) — Waspada Puncak';
             }
         }
 
@@ -1741,6 +1741,13 @@
             th_price: 'Harga BTC',
             th_cond: 'Kondisi Pasar',
             td_today: 'Hari Ini (Live)',
+            zone_under_desc: 'Harga pasar lebih murah dari harga beli agregat. Secara historis merupakan zona akumulasi emas siklus dasar (2015, 2018, 2020, akhir 2022).',
+            zone_fair_desc: 'Pasar dalam fase pertumbuhan sehat dan akumulasi berkelanjutan. Mayoritas pemegang berada dalam posisi profit wajar.',
+            zone_hot_desc: 'Tingkat euforia meningkat tajam. Resiko aksi ambil untung (profit taking) massal semakin tinggi.',
+            zone_top_desc: 'Puncak siklus bull market historis (2013, 2017, early 2021). Pasar berada dalam kondisi keserakahan ekstrim.',
+            model_avg: 'Rata-rata Siklus (0.70x):',
+            model_2022: 'Siklus 2022 FTX (0.76x):',
+            model_2015: 'Ekstrem 2015 (0.60x):',
         },
         en: {
             settings_title: 'On-Chain Parameters & Data Feed Settings',
@@ -1795,6 +1802,13 @@
             th_price: 'BTC Price',
             th_cond: 'Market Condition',
             td_today: 'Today (Live)',
+            zone_under_desc: 'Market price is cheaper than aggregate cost basis. Historically the golden accumulation zone of cycle bottoms (2015, 2018, 2020, late 2022).',
+            zone_fair_desc: 'Market is in a healthy growth and sustainable accumulation phase. Most holders are in reasonable profit.',
+            zone_hot_desc: 'Euphoria is rising sharply. Risk of mass profit-taking is significantly elevated.',
+            zone_top_desc: 'Historical bull market cycle peak (2013, 2017, early 2021). Market is in extreme greed.',
+            model_avg: 'Cycle Average (0.70x):',
+            model_2022: '2022 FTX Cycle (0.76x):',
+            model_2015: '2015 Extreme (0.60x):',
         }
     };
 
@@ -1830,6 +1844,7 @@
 
         // html lang attribute
         document.documentElement.lang = lang === 'en' ? 'en' : 'id';
+        if (state.btcPrice > 0) computeMVRV();
     }
 
     // ===================================================================
