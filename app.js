@@ -1748,6 +1748,8 @@
             model_avg: 'Rata-rata Siklus (0.70x):',
             model_2022: 'Siklus 2022 FTX (0.76x):',
             model_2015: 'Ekstrem 2015 (0.60x):',
+            label_dist_bottom: 'Jarak jika ke bottom:',
+            label_acc_range: 'Rentang Akumulasi:',
         },
         en: {
             settings_title: 'On-Chain Parameters & Data Feed Settings',
@@ -1809,6 +1811,8 @@
             model_avg: 'Cycle Average (0.70x):',
             model_2022: '2022 FTX Cycle (0.76x):',
             model_2015: '2015 Extreme (0.60x):',
+            label_dist_bottom: 'Distance to bottom:',
+            label_acc_range: 'Accumulation Range:',
         }
     };
 
