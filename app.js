@@ -346,7 +346,7 @@
         // Profit text
         const sign = data.profitMultiple >= 0 ? '+' : '';
         const profitClass = data.profitMultiple >= 0 ? 'text-positive' : 'text-negative';
-        el.mvrvProfitText.innerHTML = `Keuntungan agregat pasar: <strong class="${profitClass}">${sign}${data.profitMultiple.toFixed(2)}%</strong>`;
+        el.mvrvProfitText.innerHTML = `${state.language === 'en' ? 'Aggregate market profit:' : 'Keuntungan agregat pasar:'} <strong class="${profitClass}">${sign}${data.profitMultiple.toFixed(2)}%</strong>`;
 
         // Zone Banner
         el.zoneDescription.textContent = data.zoneLabel;
@@ -360,9 +360,13 @@
 
         const percentFromRP = ((state.btcPrice / state.realizedPrice - 1) * 100).toFixed(1);
         if (data.priceDiff >= 0) {
-            el.breakevenSubtext.textContent = `Harga pasar berada ${percentFromRP}% di atas basis biaya on-chain investor ($${formatUSD(state.realizedPrice, 0)}).`;
+            el.breakevenSubtext.textContent = state.language === 'en'
+                ? `Market price is ${percentFromRP}% ABOVE on-chain investor cost basis ($${formatUSD(state.realizedPrice, 0)}).`
+                : `Harga pasar berada ${percentFromRP}% di atas basis biaya on-chain investor ($${formatUSD(state.realizedPrice, 0)}).`;
         } else {
-            el.breakevenSubtext.textContent = `Harga pasar berada ${Math.abs(percentFromRP)}% DI BAWAH basis biaya investor (Zona Diskon Ekstrem).`;
+            el.breakevenSubtext.textContent = state.language === 'en'
+                ? `Market price is ${Math.abs(percentFromRP)}% BELOW investor cost basis (Extreme Discount Zone).`
+                : `Harga pasar berada ${Math.abs(percentFromRP)}% DI BAWAH basis biaya investor (Zona Diskon Ekstrem).`;
         }
 
         // Breakeven progress bar
