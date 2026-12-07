@@ -476,28 +476,28 @@
         }
 
         // NUPL = (Market Value - Realized Value) / Market Value * 100
-        const nuplPct = mCap > 0 ? ((mCap - rCap) / mCap) * 100 : 0;
+        const nuplPct = mCap > 0 ? (mCap - rCap) / mCap : 0;
         const nuplValEl = document.getElementById('nupl-val');
         const nuplBadgeEl = document.getElementById('nupl-badge');
         const nuplDescEl = document.getElementById('nupl-desc');
         const nuplCardEl = document.getElementById('card-nupl');
 
-        if (nuplValEl) nuplValEl.textContent = `${nuplPct.toFixed(1)}%`;
+        if (nuplValEl) nuplValEl.textContent = nuplPct.toFixed(3);
         if (nuplCardEl) {
             nuplCardEl.classList.remove('signal-bottom', 'signal-peak');
             if (nuplPct < 0) nuplCardEl.classList.add('signal-bottom');
-            else if (nuplPct > 50) nuplCardEl.classList.add('signal-peak');
+            else if (nuplPct > 0.50) nuplCardEl.classList.add('signal-peak');
         }
         if (nuplBadgeEl && nuplDescEl) {
             if (nuplPct < 0) {
                 nuplBadgeEl.textContent = 'CAPITULATION';
                 nuplBadgeEl.className = 'badge badge-live';
                 nuplDescEl.textContent = state.language === 'en' ? 'Fear / Capitulation Zone (Potential Bottom)' : 'Zona Ketakutan / Kapitulasi (Potensi Bottom)';
-            } else if (nuplPct < 25) {
+            } else if (nuplPct < 0.25) {
                 nuplBadgeEl.textContent = 'HOPE / FEAR';
                 nuplBadgeEl.className = 'badge badge-info';
                 nuplDescEl.textContent = state.language === 'en' ? 'Early recovery phase from cost basis' : 'Fase pemulihan awal dari zona modal';
-            } else if (nuplPct <= 50) {
+            } else if (nuplPct <= 0.50) {
                 nuplBadgeEl.textContent = 'OPTIMISM';
                 nuplBadgeEl.className = 'badge badge-info';
                 nuplDescEl.textContent = state.language === 'en' ? 'Majority of holders in healthy profit (Expansion)' : 'Mayoritas holder profit sehat (Ekspansi)';
@@ -905,7 +905,7 @@
                             `<div style="color:#F7931A;font-weight:700;">BTC: $${formatUSD(bar.close, 2)}</div>` +
                             `<div style="color:#3B82F6;">Market Ratio: <b>${mr.toFixed(3)}x</b></div>` +
                             `<div style="color:#A78BFA;">MVRV Z-Score: <b>${zs.toFixed(2)}</b></div>` +
-                            `<div style="color:#10B981;">NUPL: <b>${(((bar.close - rp) / bar.close) * 100).toFixed(1)}%</b></div>`;
+                            `<div style="color:#10B981;">NUPL: <b>${((bar.close - rp) / bar.close).toFixed(3)}</b></div>`;
                         tvTooltip.style.display = 'block';
 
                         const containerW = tvContainer.clientWidth || 600;
@@ -1141,7 +1141,7 @@
                     labels: [],
                     datasets: [
                         {
-                            label: 'NUPL (%)',
+                            label: 'NUPL',
                             data: [],
                             borderColor: '#10B981',
                             backgroundColor: 'rgba(16, 185, 129, 0.14)',
@@ -1152,7 +1152,7 @@
                             tension: 0.2
                         },
                         {
-                            label: 'Greed (50%)',
+                            label: 'Greed (0.50)',
                             data: [],
                             borderColor: 'rgba(239, 68, 68, 0.5)',
                             borderWidth: 1,
@@ -1161,7 +1161,7 @@
                             fill: false
                         },
                         {
-                            label: 'Capitulation (0%)',
+                            label: 'Capitulation (0.00)',
                             data: [],
                             borderColor: 'rgba(16, 185, 129, 0.5)',
                             borderWidth: 1,
@@ -1189,7 +1189,7 @@
                                 title: (items) => formatChartTooltipTitle(items && items[0] ? items[0].dataIndex : -1),
                                 label: (context) => {
                                     if (context.datasetIndex === 0) {
-                                        return `NUPL: ${context.parsed.y.toFixed(1)}%`;
+                                        return `NUPL: ${context.parsed.y.toFixed(3)}`;
                                     }
                                     return null;
                                 }
@@ -1207,13 +1207,13 @@
                         },
                         y: {
                             position: 'right',
-                            suggestedMin: -20,
-                            suggestedMax: 75,
+                            suggestedMin: -0.35,
+                            suggestedMax: 0.80,
                             grid: { color: 'rgba(255, 255, 255, 0.04)' },
                             ticks: {
                                 color: '#10B981',
                                 font: { family: 'JetBrains Mono', size: 10 },
-                                callback: v => `${v.toFixed(0)}%`
+                                callback: v => v.toFixed(2)
                             }
                         }
                     }
@@ -1292,18 +1292,18 @@
         // Update NUPL Chart
         if (nuplChartInstance) {
             const rp = state.realizedPrice || 53500;
-            const nupls = prices.map(p => p > 0 ? ((p - rp) / p) * 100 : 0);
+            const nupls = prices.map(p => p > 0 ? (p - rp) / p : 0);
             nuplChartInstance.data.labels = labels;
             nuplChartInstance.data.datasets[0].data = nupls;
-            nuplChartInstance.data.datasets[1].data = new Array(count).fill(50);
+            nuplChartInstance.data.datasets[1].data = new Array(count).fill(0.50);
             nuplChartInstance.data.datasets[2].data = new Array(count).fill(0);
             nuplChartInstance.update('none');
 
             const nuplTag = document.getElementById('nupl-live-tag');
             if (nuplTag && nupls.length > 0) {
                 const latestN = nupls[nupls.length - 1];
-                nuplTag.textContent = `${latestN.toFixed(1)}%`;
-                nuplTag.style.color = latestN < 0 ? '#10B981' : (latestN > 50 ? '#EF4444' : '#10B981');
+                nuplTag.textContent = latestN.toFixed(3);
+                nuplTag.style.color = latestN < 0 ? '#10B981' : (latestN > 0.50 ? '#EF4444' : '#10B981');
             }
         }
     }
