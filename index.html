@@ -195,7 +195,7 @@
             <div class="metric-card glow-card">
                 <div class="card-header">
                     <span class="card-label" data-i18n="card_price">HARGA PASAR (BTC/USD)</span>
-                    <span class="badge badge-live">LIVE TICK</span>
+                    <span class="badge badge-live" data-i18n="badge_live">LIVE TICK</span>
                 </div>
                 <div class="card-body">
                     <div class="price-container">
@@ -205,7 +205,7 @@
                     <div class="metric-delta" id="price-delta">
                         <span id="delta-icon">--</span>
                         <span id="delta-percent">0.00%</span>
-                        <span class="delta-label">24 Jam</span>
+                        <span class="delta-label" data-i18n="label_24h">24 Jam</span>
                     </div>
                 </div>
                 <div class="card-footer">
@@ -224,7 +224,7 @@
             <div class="metric-card">
                 <div class="card-header">
                     <span class="card-label" data-i18n="card_rp">COST BASIS ON-CHAIN</span>
-                    <span class="badge badge-info" id="rp-badge">ON-CHAIN BASIS</span>
+                    <span class="badge badge-info" id="rp-badge" data-i18n="badge_onchain">ON-CHAIN BASIS</span>
                 </div>
                 <div class="card-body">
                     <div class="price-container">
@@ -232,7 +232,7 @@
                         <span id="realized-price-val" class="main-metric mono">53,500</span>
                     </div>
                     <div class="metric-delta text-neutral">
-                        <span>Cost-Basis Seluruh Jaringan</span>
+                        <span data-i18n="desc_rp">Cost-Basis Seluruh Jaringan</span>
                     </div>
                 </div>
                 <div class="card-footer">
@@ -274,7 +274,7 @@
             <div class="metric-card">
                 <div class="card-header">
                     <span class="card-label" data-i18n="card_breakeven">JARAK KE BREAKEVEN ON-CHAIN</span>
-                    <span class="badge badge-secondary">SUPPORT LEVEL</span>
+                    <span class="badge badge-secondary" data-i18n="badge_support">SUPPORT LEVEL</span>
                 </div>
                 <div class="card-body">
                     <div class="distance-metric">
@@ -299,7 +299,7 @@
             <div class="metric-card bottom-model-card" id="card-bottom-model">
                 <div class="card-header">
                     <span class="card-label" data-i18n="card_bottom">POTENSIAL BTC BOTTOM</span>
-                    <span class="badge badge-bottom">HISTORIS SIKLUS</span>
+                    <span class="badge badge-bottom" data-i18n="badge_hist_cycle">HISTORIS SIKLUS</span>
                 </div>
                 <div class="card-body">
                     <div class="price-container">
@@ -351,17 +351,17 @@
                         <span id="balanced-price-val" class="main-metric mono">34,775</span>
                     </div>
                     <div class="metric-delta text-neutral">
-                        <span>Harga Dasar Keseimbangan Siklus (Realized − Transfer)</span>
+                        <span data-i18n="desc_balanced">Harga Dasar Keseimbangan Siklus (Realized − Transfer)</span>
                     </div>
                 </div>
                 <div class="card-footer">
                     <div class="sub-stat">
-                        <span>Jarak dari Spot:</span>
+                        <span data-i18n="label_dist_spot">Jarak dari Spot:</span>
                         <strong id="balanced-diff-pct" class="mono">--%</strong>
                     </div>
                     <div class="sub-stat">
-                        <span>Update:</span>
-                        <strong class="mono">Per 6 Jam</strong>
+                        <span data-i18n="label_update">Update:</span>
+                        <strong class="mono" data-i18n="val_6h">Per 6 Jam</strong>
                     </div>
                 </div>
             </div>
@@ -424,8 +424,8 @@
             <div class="section-card">
                 <div class="section-card-header">
                     <div>
-                        <h2>Market Ratio Heat Gauge & Indikator Siklus Siklikal</h2>
-                        <p class="section-desc">Posisi Market Ratio saat ini dibandingkan dengan ambang batas siklus historis Bitcoin</p>
+                        <h2 data-i18n="gauge_title">Market Ratio Heat Gauge & Indikator Siklus Siklikal</h2>
+                        <p class="section-desc" data-i18n="gauge_desc">Posisi Market Ratio saat ini dibandingkan dengan ambang batas siklus historis Bitcoin</p>
                     </div>
                     <div class="live-ticker-pill">
                         <span class="pulse-green"></span>
@@ -657,11 +657,11 @@
         <section class="tools-grid">
             <!-- Scenario Simulator -->
             <div class="section-card">
-                <h3>Kalkulator Skenario Target Market Ratio</h3>
-                <p class="section-desc">Simulasikan dampak kenaikan / penurunan harga BTC terhadap Market Ratio</p>
+                <h3 data-i18n="sim_title">Kalkulator Skenario Target Market Ratio</h3>
+                <p class="section-desc" data-i18n="sim_desc">Simulasikan dampak kenaikan / penurunan harga BTC terhadap Market Ratio</p>
                 <div class="simulator-box">
                     <div class="sim-input-row">
-                        <label for="sim-price-input">Simulasi Harga BTC (USD):</label>
+                        <label for="sim-price-input" data-i18n="sim_input_label">Simulasi Harga BTC (USD):</label>
                         <div class="input-with-adornment">
                             <span class="adornment">$</span>
                             <input type="number" id="sim-price-input" step="1000" placeholder="Contoh: 100000">
@@ -669,15 +669,15 @@
                     </div>
                     <div class="sim-results">
                         <div class="sim-metric">
-                            <span class="sim-label">Hasil Market Ratio:</span>
+                            <span class="sim-label" data-i18n="sim_result_label">Hasil Market Ratio:</span>
                             <span id="sim-mvrv-result" class="sim-value mono">--</span>
                         </div>
                         <div class="sim-metric">
-                            <span class="sim-label">Prediksi Status Zona:</span>
+                            <span class="sim-label" data-i18n="sim_zone_label">Prediksi Status Zona:</span>
                             <span id="sim-zone-result" class="sim-badge">--</span>
                         </div>
                         <div class="sim-metric">
-                            <span class="sim-label">Target Harga Market Ratio Kunci:</span>
+                            <span class="sim-label" data-i18n="sim_targets_label">Target Harga Market Ratio Kunci:</span>
                             <div class="target-levels">
                                 <div><span class="dot-green"></span> Market Ratio 1.0 (Breakeven): <strong id="target-p-10" class="mono">$--</strong></div>
                                 <div><span class="dot-blue"></span> Market Ratio 2.0 (Ekspansi 2x): <strong id="target-p-20" class="mono">$--</strong></div>
@@ -691,18 +691,18 @@
 
             <!-- Historical Reference Table -->
             <div class="section-card">
-                <h3>Rekam Jejak Historis Market Ratio Bitcoin</h3>
-                <p class="section-desc">Catatan titik dasar (Bottom) dan puncak (Top) pada siklus-siklus sebelumnya</p>
+                <h3 data-i18n="hist_title">Rekam Jejak Historis Market Ratio Bitcoin</h3>
+                <p class="section-desc" data-i18n="hist_desc">Catatan titik dasar (Bottom) dan puncak (Top) pada siklus-siklus sebelumnya</p>
                 <div class="table-container">
                     <table class="history-table">
                         <thead>
                             <tr>
-                                <th>Siklus / Periode</th>
-                                <th>Tipe Titik</th>
-                                <th>Harga BTC</th>
+                                <th data-i18n="th_cycle">Siklus / Periode</th>
+                                <th data-i18n="th_type">Tipe Titik</th>
+                                <th data-i18n="th_price">Harga BTC</th>
                                 <th>Market Ratio</th>
                                 <th>MVRV Z-Score</th>
-                                <th>Kondisi Pasar</th>
+                                <th data-i18n="th_cond">Kondisi Pasar</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -779,7 +779,7 @@
                                 <td>Puncak Rekor ATH ($125k–$126k) & Euforia Institusi</td>
                             </tr>
                             <tr class="row-current">
-                                <td>Hari Ini (Live)</td>
+                                <td data-i18n="td_today">Hari Ini (Live)</td>
                                 <td><span class="badge-tag blue">Realtime</span></td>
                                 <td class="mono font-bold" id="hist-current-price">$--</td>
                                 <td class="mono font-bold" id="hist-current-mvrv">--</td>
