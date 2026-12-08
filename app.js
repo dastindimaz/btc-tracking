@@ -808,6 +808,34 @@
         return `${todayStr}, ${point.time}`;
     }
 
+    // Chart.js Plugin: Vertical Green Highlight Bands when indicator enters Accumulation Zone
+    function createAccumulationBandPlugin(threshold) {
+        return {
+            id: 'accumulationBand_' + threshold,
+            beforeDatasetsDraw(chart) {
+                const { ctx, chartArea, scales, data } = chart;
+                if (!chartArea || !scales.x || !data.datasets || !data.datasets[0]) return;
+                const values = data.datasets[0].data;
+                if (!values || values.length === 0) return;
+
+                ctx.save();
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+                const step = values.length > 1
+                    ? Math.abs(scales.x.getPixelForValue(1) - scales.x.getPixelForValue(0))
+                    : 8;
+                const barW = Math.max(4, step);
+
+                for (let i = 0; i < values.length; i++) {
+                    if (values[i] !== null && values[i] !== undefined && values[i] <= threshold) {
+                        const x = scales.x.getPixelForValue(i);
+                        ctx.fillRect(x - barW / 2, chartArea.top, barW, chartArea.bottom - chartArea.top);
+                    }
+                }
+                ctx.restore();
+            }
+        };
+    }
+
     function initDualCharts() {
         const mvrvCanvas = document.getElementById('mvrvChart');
         if (!mvrvCanvas) return;
@@ -927,6 +955,7 @@
 
         mvrvChartInstance = new Chart(ctxMVRV, {
             type: 'line',
+            plugins: [createAccumulationBandPlugin(1.00)],
             data: {
                 labels: [],
                 datasets: [
@@ -1033,6 +1062,7 @@
             const ctxZ = zEl.getContext('2d');
             zscoreChartInstance = new Chart(ctxZ, {
                 type: 'line',
+                plugins: [createAccumulationBandPlugin(0.10)],
                 data: {
                     labels: [],
                     datasets: [
