@@ -1173,6 +1173,32 @@ body {
 .band-dot.orange { background: var(--color-orange); }
 .band-dot.green { background: var(--color-green); }
 
+/* Gauge Needle Theme Contrast (Dark & Light Mode) */
+#gauge-needle-group {
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-theme="light"] #gauge-needle-group polygon {
+    fill: #0f172a !important;
+    filter: drop-shadow(0px 2px 4px rgba(15, 23, 42, 0.35)) !important;
+}
+
+[data-theme="light"] #gauge-needle-group circle {
+    fill: #F7931A !important;
+    stroke: #0f172a !important;
+}
+
+@media (prefers-color-scheme: light) {
+    [data-theme="system"] #gauge-needle-group polygon {
+        fill: #0f172a !important;
+        filter: drop-shadow(0px 2px 4px rgba(15, 23, 42, 0.35)) !important;
+    }
+    [data-theme="system"] #gauge-needle-group circle {
+        fill: #F7931A !important;
+        stroke: #0f172a !important;
+    }
+}
+
 /* Separator bar */
 .tv-pane-separator {
     display: flex;
