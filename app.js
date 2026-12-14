@@ -1257,12 +1257,29 @@
         }
     }
 
+    function getSeriesRealizedPrices(prices, currentRP) {
+        const isLongTf = ['1d', '1w', '1M'].includes(state.currentTimeframe);
+        if (!isLongTf || prices.length < 10) {
+            return new Array(prices.length).fill(currentRP);
+        }
+        // Compute adaptive EMA cost-basis proxy for historical candles, anchored to currentRP at the latest bar
+        const alpha = state.currentTimeframe === '1M' ? 0.08 : (state.currentTimeframe === '1w' ? 0.03 : 0.015);
+        const ema = [prices[0]];
+        for (let i = 1; i < prices.length; i++) {
+            ema.push(alpha * prices[i] + (1 - alpha) * ema[i - 1]);
+        }
+        const lastEma = ema[ema.length - 1] || currentRP;
+        const scale = lastEma > 0 ? (currentRP / lastEma) : 1;
+        return ema.map(v => Math.max(0.01, v * scale));
+    }
+
     function renderChartsFromData(dataArray) {
         if (!priceChartInstance || !mvrvChartInstance) return;
 
         const labels = dataArray.map(d => d.time);
         const prices = dataArray.map(d => d.c);
-        const mvrvs = dataArray.map(d => d.mvrv);
+        const rpSeries = getSeriesRealizedPrices(prices, state.realizedPrice || 53500);
+        const mvrvs = prices.map((p, i) => p / rpSeries[i]);
 
         const count = labels.length;
         const line37 = new Array(count).fill(3.70);
@@ -1289,8 +1306,8 @@
             candlestickSeries.setData(candles);
             if (overlayMvrvSeries && overlayZscoreSeries) {
                 const rp = state.realizedPrice || 53500;
-                const mrData = candles.map(c => ({ time: c.time, value: c.close / rp }));
-                const zsData = candles.map(c => ({ time: c.time, value: (c.close - rp) / (rp * 0.52) }));
+                const mrData = candles.map((c, i) => ({ time: c.time, value: c.close / rpSeries[i] }));
+                const zsData = candles.map((c, i) => ({ time: c.time, value: (c.close - rpSeries[i]) / (rpSeries[i] * 0.52) }));
                 overlayMvrvSeries.setData(mrData);
                 overlayZscoreSeries.setData(zsData);
             }
@@ -1308,7 +1325,7 @@
         // Update MVRV Z-Score Chart
         if (zscoreChartInstance) {
             const rp = state.realizedPrice || 53500;
-            const zScores = prices.map(p => ((p - rp) / (rp * 0.52)));
+            const zScores = prices.map((p, i) => ((p - rpSeries[i]) / (rpSeries[i] * 0.52)));
             zscoreChartInstance.data.labels = labels;
             zscoreChartInstance.data.datasets[0].data = zScores;
             zscoreChartInstance.data.datasets[1].data = new Array(count).fill(6.00);
@@ -1327,7 +1344,7 @@
         // Update NUPL Chart
         if (nuplChartInstance) {
             const rp = state.realizedPrice || 53500;
-            const nupls = prices.map(p => p > 0 ? (p - rp) / p : 0);
+            const nupls = prices.map((p, i) => p > 0 ? (p - rpSeries[i]) / p : 0);
             nuplChartInstance.data.labels = labels;
             nuplChartInstance.data.datasets[0].data = nupls;
             nuplChartInstance.data.datasets[1].data = new Array(count).fill(0.50);
