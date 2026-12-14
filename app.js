@@ -43,8 +43,8 @@
         telegramTrigger: 'under1',
         telegramLastSentTime: 0,
         telegramLastConditionFired: null,
-        currentTimeframe: '1m',      // Default active timeframe
-        favoriteTimeframes: ['1s', '1m', '5m', '15m', '1h', '1d'], // Pinned favorites
+        currentTimeframe: '1M',      // Default active timeframe (1 Month)
+        favoriteTimeframes: ['1s', '1m', '5m', '15m', '1h', '1d', '1M'], // Pinned favorites
         klineData: [],               // Stores candles: [{time, o, h, l, c, mvrv}]
         tickBuffer: [],              // Stores tick buffer for '1s'
         lastTickTime: null,
