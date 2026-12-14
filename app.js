@@ -429,6 +429,11 @@
         });
 
         // Historical table live row
+        // Update browser tab title with live BTC price
+        if (state.btcPrice > 0) {
+            document.title = `$${formatUSD(state.btcPrice, 0)} - BALT - Bitcoin Accumulation Loop Theory`;
+        }
+
         if (el.histCurrentPrice) el.histCurrentPrice.textContent = `$${formatUSD(state.btcPrice, 2)}`;
         if (el.histCurrentMvrv) el.histCurrentMvrv.textContent = `${state.mvrvRatio.toFixed(2)}x`;
 
@@ -1062,7 +1067,7 @@
             const ctxZ = zEl.getContext('2d');
             zscoreChartInstance = new Chart(ctxZ, {
                 type: 'line',
-                plugins: [createAccumulationBandPlugin(0.10)],
+                plugins: [createAccumulationBandPlugin(0.00)],
                 data: {
                     labels: [],
                     datasets: [
