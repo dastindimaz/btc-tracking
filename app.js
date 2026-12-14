@@ -461,6 +461,7 @@
 
         if (zValEl) zValEl.textContent = zScore.toFixed(2);
         if (histZEl) histZEl.textContent = zScore.toFixed(2);
+        updateAutoCycleHistory(state.btcPrice, state.mvrvRatio, zScore);
         if (zBadgeEl && zDescEl) {
             if (zScore <= 0.1) {
                 zBadgeEl.textContent = 'ACCUMULATION';
@@ -531,6 +532,87 @@
 
         // Target Prices in Simulator
         updateKeyTargetPrices();
+    }
+
+    function updateAutoCycleHistory(price, ratio, zScore) {
+        if (!price || price <= 0 || !ratio) return;
+        const STORAGE_KEY = 'balt_auto_cycle_events';
+        let events = [];
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) events = JSON.parse(raw);
+        } catch (e) {}
+
+        const now = new Date();
+        const periodLabel = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        let changed = false;
+
+        if (ratio <= 0.85) {
+            const existing = events.find(ev => ev.type === 'bottom' && ev.period === periodLabel);
+            if (!existing) {
+                events.push({
+                    type: 'bottom',
+                    period: periodLabel,
+                    price: price,
+                    ratio: ratio,
+                    zScore: zScore
+                });
+                changed = true;
+            } else if (ratio < existing.ratio) {
+                existing.price = price;
+                existing.ratio = ratio;
+                existing.zScore = zScore;
+                changed = true;
+            }
+        } else if (ratio >= 2.50) {
+            const existing = events.find(ev => ev.type === 'top' && ev.period === periodLabel);
+            if (!existing) {
+                events.push({
+                    type: 'top',
+                    period: periodLabel,
+                    price: price,
+                    ratio: ratio,
+                    zScore: zScore
+                });
+                changed = true;
+            } else if (ratio > existing.ratio) {
+                existing.price = price;
+                existing.ratio = ratio;
+                existing.zScore = zScore;
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); } catch (e) {}
+        }
+
+        const tbody = document.querySelector('.history-table tbody');
+        const currentRow = tbody ? tbody.querySelector('tr.row-current') : null;
+        if (!tbody || !currentRow) return;
+
+        // Remove previously rendered auto rows before re-rendering
+        tbody.querySelectorAll('tr.row-auto-cycle').forEach(r => r.remove());
+
+        events.forEach(ev => {
+            const tr = document.createElement('tr');
+            tr.className = (ev.type === 'bottom' ? 'row-bottom' : 'row-top') + ' row-auto-cycle';
+            const badgeHtml = ev.type === 'bottom'
+                ? '<span class="badge-tag green">Cycle Bottom (Auto)</span>'
+                : '<span class="badge-tag red">Cycle Top (Auto)</span>';
+            const condText = ev.type === 'bottom'
+                ? (state.language === 'en' ? 'Auto-Recorded Accumulation Bottom' : 'Tercatat Otomatis (Zona Bottom)')
+                : (state.language === 'en' ? 'Auto-Recorded Cycle Peak' : 'Tercatat Otomatis (Zona Puncak)');
+
+            tr.innerHTML =
+                `<td>${ev.period}</td>` +
+                `<td>${badgeHtml}</td>` +
+                `<td>$${formatUSD(ev.price, 0)}</td>` +
+                `<td class="mono font-bold">${ev.ratio.toFixed(2)}x</td>` +
+                `<td class="mono font-bold">${ev.zScore.toFixed(2)}</td>` +
+                `<td>${condText}</td>`;
+            tbody.insertBefore(tr, currentRow);
+        });
     }
 
     function updateSpeedometer(ratio, label, color) {
