@@ -184,6 +184,7 @@
     // Chart instances
     let priceChartInstance = null;
     let candlestickSeries = null;
+    let accBandSeries = null;
     let overlayMvrvSeries = null;
     let overlayZscoreSeries = null;
     let mvrvChartInstance = null;
@@ -881,6 +882,17 @@
                 }
             });
 
+            accBandSeries = priceChartInstance.addHistogramSeries({
+                priceScaleId: 'acc_bg',
+                color: 'rgba(16, 185, 129, 0.16)',
+                priceLineVisible: false,
+                lastValueVisible: false
+            });
+            priceChartInstance.priceScale('acc_bg').applyOptions({
+                scaleMargins: { top: 0, bottom: 0 },
+                visible: false
+            });
+
             candlestickSeries = priceChartInstance.addCandlestickSeries({
                 upColor: '#10B981',
                 downColor: '#EF4444',
@@ -1304,6 +1316,14 @@
                 });
             }
             candlestickSeries.setData(candles);
+            if (accBandSeries) {
+                const accData = candles.map((c, i) => ({
+                    time: c.time,
+                    value: mvrvs[i] <= 1.00 ? 1 : 0,
+                    color: mvrvs[i] <= 1.00 ? 'rgba(16, 185, 129, 0.16)' : 'transparent'
+                }));
+                accBandSeries.setData(accData);
+            }
             if (overlayMvrvSeries && overlayZscoreSeries) {
                 const rp = state.realizedPrice || 53500;
                 const mrData = candles.map((c, i) => ({ time: c.time, value: c.close / rpSeries[i] }));
